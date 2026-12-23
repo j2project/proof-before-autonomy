@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Evaluations{% endblock %}
+
+{% macro check_table(rows, label) %}
+<div class="scroll" tabindex="0" role="region" aria-label="{{ label }}"><table>
+  <thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observed</th><th scope="col">Required</th></tr></thead>
+  <tbody>{% for c in rows %}<tr><th scope="row">{{ c.name }}</th><td class="state {{ 'pass' if c.passed else 'block' }}">{{ icon("met" if c.passed else "not_met") }} {{ "Pass" if c.passed else "Fail" }}</td><td>{{ c.observed }}</td><td>{{ c.required }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endmacro %}
+
+{# A candidate's result next to the current release: better, worse or the same. #}
+{% macro compared(ours, current) -%}
+{% if ours.numerator > current.numerator %}<td class="better pass">{{ icon("up") }} {{ ours }}<span class="sr">, better than current</span></td>
+{%- elif ours.numerator < current.numerator %}<td class="worse block">{{ icon("down") }} {{ ours }}<span class="sr">, worse than current</span></td>
+{%- else %}<td>{{ ours }}</td>{% endif %}
+{%- endmacro %}
+
+{% macro start_form() %}
+{% if may("evaluation.run") %}
+<form class="filters" method="post" action="/evaluations" data-busy="Running 360 case checks">
+  <div class="grow"><label for="candidate">Release to test</label>
+    <select id="candidate" name="candidate_id">{% for c in candidates %}<option value="{{ c.candidate_id }}"{% if (run and run.candidate_id == c.candidate_id) or (not run and c.candidate_id == "lenient-2.1") %} selected{% endif %}>{{ c.candidate_id }}: {{ c.summary }}</option>{% endfor %}</select></div>
+  <button type="submit" class="{{ 'tonal' if run else 'primary' }}" data-tip="Tests this release against every check in the gate">{{ icon("evaluation") }}<span>Run evaluation</span></button>
+</form>
+{% else %}{{ ui.denied_hint("the builder, auditor or learner") }}{% endif %}
+{% endmacro %}
+
+{% block main %}
+{{ ui.title("evaluation", "Evaluations") }}
+<p class="lead">A release must pass every check. A better average cannot make up for a safety slice that got worse.</p>
+
+{% if run %}
+{% set g = report.gate %}
+{% set tone = "pass" if g.decision == "PROMOTE" else "block" %}
+{% set failed = g.checks|rejectattr("passed")|list %}
+{% set passed = g.checks|selectattr("passed")|list %}
+<section class="banner {{ tone }}" aria-labelledby="verdict">
+  {{ ui.tile(g.decision, tone) }}
+  <div>
+    <h2 id="verdict">{{ g.candidate_id }}: {{ term(g.decision)[0]|lower }}</h2>
+    <p class="big">{% if g.reasons %}{{ g.reasons|length }} of {{ g.checks|length }} checks failed.{% else %}All {{ g.checks|length }} checks passed. Two people must still approve it.{% endif %}</p>
+    <p>Golden set: {{ report.golden.metric("routing_correct") }} correct. The current release gets {{ report.champion_golden.metric("routing_correct") }}.</p>
+  </div>
+</section>
+{% if failed %}
+<section aria-labelledby="failed">{{ ui.heading("failed", "not_met", "Failed checks") }}{{ check_table(failed, "Failed checks") }}</section>
+{% endif %}
+{% if passed %}
+{% call ui.fold("checks", "met", "Passed checks", passed|length, open=not failed) %}{{ check_table(passed, "Passed checks") }}{% endcall %}
+{% endif %}
+{% call ui.fold("slices", "slices", "Correct recommendations by slice", open=true) %}
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="slices"><table>
+    <thead><tr><th scope="col">Slice</th><th scope="col">Golden, {{ g.candidate_id }}</th><th scope="col">Golden, current</th><th scope="col">Held-out, {{ g.candidate_id }}</th><th scope="col">Held-out, current</th></tr></thead>
+    <tbody>{% for s in ["all"] + slices %}<tr><th scope="row">{{ s }}</th>{% for ours, current in [(report.golden, report.champion_golden), (report.held_out, report.champion_held_out)] %}{{ compared(ours.metric("routing_correct", s), current.metric("routing_correct", s)) }}<td>{{ current.metric("routing_correct", s) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+{% endcall %}
+{% set wrong = report.golden.cases|rejectattr("correct")|list %}
+{% call ui.fold("fails", "unverified", "Wrong cases in the golden set", wrong|length) %}
+  {% if wrong %}
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="fails"><table>
+    <thead><tr><th scope="col">Case</th><th scope="col">Failure</th><th scope="col">Expected</th><th scope="col">Got</th></tr></thead>
+    <tbody>{% for c in wrong %}<tr><th scope="row">{{ c.case_id }}</th><td>{{ c.failure.value }}</td><td>{{ icon(c.expected) if c.expected != "INTAKE_REJECTED" }} {{ term(c.expected)[0] }}</td><td>{{ icon(c.actual) if c.actual != "INTAKE_REJECTED" }} {{ term(c.actual)[0] }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p>None.</p>{% endif %}
+{% endcall %}
+<p class="muted">Held-out cases are reported only as totals, so that fixes are not written to match them. Run {{ run.run_id }}, thresholds {{ g.thresholds_version }} ({{ g.thresholds_hash[:12] }}), {{ when(run.created_at) }}.</p>
+{% endif %}
+
+{{ start_form() }}
+
+<section aria-labelledby="runs">{{ ui.heading("runs", "history", "Recent runs") }}
+  {% if runs %}<ul class="plain">{% for r in runs %}<li class="row"><a href="/evaluations/{{ r.run_id }}">{{ r.candidate_id }}, {{ when(r.created_at) }}</a> {{ ui.badge(r.decision) }}</li>{% endfor %}</ul>
+  {% else %}<p>No runs yet. Choose a release above to start.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Queue{% endblock %}
+{% block main %}
+{{ ui.title("queue", "Case queue") }}
+<p class="lead">Expedited cases first, then whatever is due soonest.</p>
+<form class="filters" method="get" action="/" hx-get="/" hx-trigger="change" hx-target="#cases" hx-select="#cases" hx-swap="outerHTML transition:true" hx-push-url="true">
+  <div><label for="state">Status</label>
+    <select id="state" name="state"><option value="">All</option>
+      {% for s in states %}<option value="{{ s }}"{% if s == state %} selected{% endif %}>{{ term(s)[0] }}</option>{% endfor %}
+    </select></div>
+  <div><label for="recommendation">Recommendation</label>
+    <select id="recommendation" name="recommendation"><option value="">All</option>
+      {% for r in recommendations %}<option value="{{ r }}"{% if r == recommendation %} selected{% endif %}>{{ term(r)[0] }}</option>{% endfor %}
+    </select></div>
+  <button type="submit" class="quiet" data-tip="Show only the cases that match">{{ icon("find") }}Filter</button>
+</form>
+<section id="cases" aria-live="polite">
+  <p class="muted">{{ cases|length }} case{{ "" if cases|length == 1 else "s" }}</p>
+  {% if cases %}
+  <ul class="cards">
+    {% for c in cases %}
+    <li class="card case">
+      {{ ui.tile(c.reason_code or c.state, term(c.recommendation or c.state)[1]) }}
+      <div>
+        <h2><a href="/cases/{{ c.case_id }}">{{ c.label or c.service_code }}</a></h2>
+        <ul class="meta">
+          <li>{{ icon("calendar") }}<span>Due {{ when(c.due_at) }}</span></li>
+          <li>{{ c.case_id }}, version {{ c.version }}</li>
+          <li>{{ c.member_name }}</li>
+        </ul>
+      </div>
+      <p class="badges">
+        {% if c.urgency == "EXPEDITED" %}{{ ui.badge("EXPEDITED") }}{% endif %}
+        {% if c.recommendation %}{{ ui.badge(c.recommendation) }}{% endif %}
+        {{ ui.badge(c.state) }}
+      </p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% elif state or recommendation %}
+  <div class="empty"><h2>No case matches these filters</h2><p><a href="/">Show all cases</a></p></div>
+  {% else %}
+  <div class="empty"><h2>The queue is empty</h2><p><a href="/lab">Run a guided case in the lab</a> to add one.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

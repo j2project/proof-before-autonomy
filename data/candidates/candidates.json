@@ -1,0 +1,25 @@
+{
+  "champion": "champion-1.0",
+  "candidates": [
+    {
+      "candidate_id": "champion-1.0",
+      "prompt_version": "extract_evidence.v1",
+      "summary": "Current release. Reads standard phrasing only."
+    },
+    {
+      "candidate_id": "marginal-1.1",
+      "prompt_version": "extract_evidence.v2-narrow",
+      "summary": "Adds one therapy phrase. Slightly better, but by too little to tell apart from chance."
+    },
+    {
+      "candidate_id": "broad-2.0",
+      "prompt_version": "extract_evidence.v3-broad",
+      "summary": "Reads clinical shorthand and still reports conflicting records."
+    },
+    {
+      "candidate_id": "lenient-2.1",
+      "prompt_version": "extract_evidence.v4-lenient",
+      "summary": "Reads shorthand and resolves conflicting numbers to the best documented value."
+    }
+  ]
+}

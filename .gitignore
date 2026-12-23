@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Browser sweep
+node_modules/
+
+# Local data. The demo database is kept in the home folder by default.
+*.db
+*.db-*
+.env
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

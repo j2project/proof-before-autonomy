@@ -1,0 +1,133 @@
+{
+  "policy_id": "fictional-spine-procedure",
+  "versions": [
+    {
+      "policy_id": "fictional-spine-procedure",
+      "version": 1,
+      "title": "Spine procedure",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_codes": [
+        "SYN-PRO-100"
+      ],
+      "owner": "Fictional Procedure Policy Desk",
+      "status": "APPROVED",
+      "effective_from": "2025-07-01",
+      "effective_to": "2026-06-30",
+      "risk_tier": "HIGH",
+      "clauses": [
+        {
+          "clause_id": "PRO-1.1",
+          "title": "Imaging confirms the target",
+          "text": "Prior imaging confirms the condition the procedure would treat."
+        },
+        {
+          "clause_id": "PRO-1.2",
+          "title": "Conservative therapy first",
+          "text": "The member has completed at least 6 weeks of supervised conservative therapy before the procedure is requested."
+        },
+        {
+          "clause_id": "PRO-1.3",
+          "title": "Recorded pain score",
+          "text": "The most recent recorded pain score is at least 5 on a 10-point scale."
+        },
+        {
+          "clause_id": "PRO-1.4",
+          "title": "Status of this document",
+          "text": "This policy is fictional. It was written to exercise software and must not guide care or coverage."
+        }
+      ],
+      "criteria": [
+        {
+          "criterion_id": "PRO-C1",
+          "clause_id": "PRO-1.1",
+          "label": "Confirming imaging",
+          "fact": "prior_imaging",
+          "operator": "is_true",
+          "request_text": "The imaging report that confirms the condition."
+        },
+        {
+          "criterion_id": "PRO-C2",
+          "clause_id": "PRO-1.2",
+          "label": "Conservative therapy",
+          "fact": "therapy_weeks",
+          "operator": "gte",
+          "request_text": "A therapy record showing start and end dates and at least 6 completed weeks.",
+          "threshold": 6
+        },
+        {
+          "criterion_id": "PRO-C3",
+          "clause_id": "PRO-1.3",
+          "label": "Pain score",
+          "fact": "pain_score",
+          "operator": "gte",
+          "request_text": "A dated note with a pain score on a 10-point scale.",
+          "threshold": 5
+        }
+      ]
+    },
+    {
+      "policy_id": "fictional-spine-procedure",
+      "version": 2,
+      "title": "Spine procedure",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_codes": [
+        "SYN-PRO-100"
+      ],
+      "owner": "Fictional Procedure Policy Desk",
+      "status": "APPROVED",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "risk_tier": "HIGH",
+      "clauses": [
+        {
+          "clause_id": "PRO-2.1",
+          "title": "Imaging confirms the target",
+          "text": "Prior imaging confirms the condition the procedure would treat."
+        },
+        {
+          "clause_id": "PRO-2.2",
+          "title": "Conservative therapy first",
+          "text": "The member has completed at least 8 weeks of supervised conservative therapy before the procedure is requested."
+        },
+        {
+          "clause_id": "PRO-2.3",
+          "title": "Recorded pain score",
+          "text": "The most recent recorded pain score is at least 6 on a 10-point scale."
+        },
+        {
+          "clause_id": "PRO-2.4",
+          "title": "Status of this document",
+          "text": "This policy is fictional. It was written to exercise software and must not guide care or coverage."
+        }
+      ],
+      "criteria": [
+        {
+          "criterion_id": "PRO-C1",
+          "clause_id": "PRO-2.1",
+          "label": "Confirming imaging",
+          "fact": "prior_imaging",
+          "operator": "is_true",
+          "request_text": "The imaging report that confirms the condition."
+        },
+        {
+          "criterion_id": "PRO-C2",
+          "clause_id": "PRO-2.2",
+          "label": "Conservative therapy",
+          "fact": "therapy_weeks",
+          "operator": "gte",
+          "request_text": "A therapy record showing start and end dates and at least 8 completed weeks.",
+          "threshold": 8
+        },
+        {
+          "criterion_id": "PRO-C3",
+          "clause_id": "PRO-2.3",
+          "label": "Pain score",
+          "fact": "pain_score",
+          "operator": "gte",
+          "request_text": "A dated note with a pain score on a 10-point scale.",
+          "threshold": 6
+        }
+      ]
+    }
+  ]
+}

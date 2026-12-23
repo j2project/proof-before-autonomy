@@ -1,0 +1,8 @@
+{
+  "config": {
+    "MD013": false, // Lines are paragraphs. Editors wrap them.
+    "MD024": { "siblings_only": true },
+    "MD033": { "allowed_elements": ["details", "summary"] }
+  },
+  "ignores": ["**/node_modules/**", "**/.venv/**", "prompts/**", ".github/pull_request_template.md"]
+}

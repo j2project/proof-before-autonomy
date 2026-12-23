@@ -1,0 +1,11 @@
+{
+  "algorithm": "sha256 of canonical JSON (sorted keys, no whitespace)",
+  "files": {
+    "fictional-imaging.json": "29470e5a3d333ed76883e5f8d7712cf34ae3fad07cb6417ebee97b5ab6caa29c",
+    "fictional-joint-imaging.json": "bb9ea80dc65fc518943902fcd9c99017b5f47cbb35deb473d9b7bea56279a963",
+    "fictional-mobility-equipment.json": "f7130742ffe903eccc1b3cc42164914879afcb1d4ca0925ab7bb987d039a6a50",
+    "fictional-spine-procedure.json": "41b19ae7dc516e47d0ad0127cbc40b98f67bf9a576ec1b8986b865e300576a35",
+    "fictional-intensive-outpatient.json": "74835c86a5f3ea27b9effaa4c01ff1238062e471fd2dad0b63ec5f1ec1bd379b",
+    "fictional-therapy-visits.json": "89199b437dddc28c3e3ce3ec89a248c0450ede7cab968498459a86129eab4374"
+  }
+}

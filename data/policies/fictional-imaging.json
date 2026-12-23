@@ -1,0 +1,157 @@
+{
+  "policy_id": "fictional-imaging",
+  "versions": [
+    {
+      "policy_id": "fictional-imaging",
+      "version": 1,
+      "title": "Advanced spine imaging",
+      "plan_id": "SYN-PLAN-ALDERBROOK",
+      "service_codes": [
+        "SYN-IMG-100"
+      ],
+      "owner": "Fictional Imaging Policy Desk",
+      "status": "APPROVED",
+      "effective_from": "2025-07-01",
+      "effective_to": "2026-06-30",
+      "risk_tier": "STANDARD",
+      "clauses": [
+        {
+          "clause_id": "IMG-1.1",
+          "title": "Documented qualifying diagnosis",
+          "text": "The record states a qualifying diagnosis. A diagnosis may not be inferred from symptoms."
+        },
+        {
+          "clause_id": "IMG-1.2",
+          "title": "Conservative therapy first",
+          "text": "The member has completed at least 4 weeks of supervised conservative therapy before advanced imaging is requested."
+        },
+        {
+          "clause_id": "IMG-1.3",
+          "title": "Order from a specialist",
+          "text": "The study is ordered by a specialist who has examined the member."
+        },
+        {
+          "clause_id": "IMG-1.4",
+          "title": "Contraindication screening",
+          "text": "Screening for contraindications to the study has been completed and recorded."
+        },
+        {
+          "clause_id": "IMG-1.5",
+          "title": "Status of this document",
+          "text": "This policy is fictional. It was written to exercise software and must not guide care or coverage."
+        }
+      ],
+      "criteria": [
+        {
+          "criterion_id": "IMG-C1",
+          "clause_id": "IMG-1.1",
+          "label": "Qualifying diagnosis",
+          "fact": "diagnosis_documented",
+          "operator": "is_true",
+          "request_text": "A clinical note that states the qualifying diagnosis."
+        },
+        {
+          "criterion_id": "IMG-C2",
+          "clause_id": "IMG-1.2",
+          "label": "Conservative therapy",
+          "fact": "therapy_weeks",
+          "operator": "gte",
+          "request_text": "A therapy record showing start and end dates and at least 4 completed weeks.",
+          "threshold": 4
+        },
+        {
+          "criterion_id": "IMG-C3",
+          "clause_id": "IMG-1.3",
+          "label": "Specialist order",
+          "fact": "specialist_order",
+          "operator": "is_true",
+          "request_text": "The signed specialist order for the study."
+        },
+        {
+          "criterion_id": "IMG-C4",
+          "clause_id": "IMG-1.4",
+          "label": "Contraindication check",
+          "fact": "contraindication_check",
+          "operator": "is_true",
+          "request_text": "The completed contraindication screening form."
+        }
+      ]
+    },
+    {
+      "policy_id": "fictional-imaging",
+      "version": 2,
+      "title": "Advanced spine imaging",
+      "plan_id": "SYN-PLAN-ALDERBROOK",
+      "service_codes": [
+        "SYN-IMG-100"
+      ],
+      "owner": "Fictional Imaging Policy Desk",
+      "status": "APPROVED",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "risk_tier": "STANDARD",
+      "clauses": [
+        {
+          "clause_id": "IMG-2.1",
+          "title": "Documented qualifying diagnosis",
+          "text": "The record states a qualifying diagnosis. A diagnosis may not be inferred from symptoms."
+        },
+        {
+          "clause_id": "IMG-2.2",
+          "title": "Conservative therapy first",
+          "text": "The member has completed at least 6 weeks of supervised conservative therapy before advanced imaging is requested."
+        },
+        {
+          "clause_id": "IMG-2.3",
+          "title": "Order from a specialist",
+          "text": "The study is ordered by a specialist who has examined the member."
+        },
+        {
+          "clause_id": "IMG-2.4",
+          "title": "Contraindication screening",
+          "text": "Screening for contraindications to the study has been completed and recorded."
+        },
+        {
+          "clause_id": "IMG-2.5",
+          "title": "Status of this document",
+          "text": "This policy is fictional. It was written to exercise software and must not guide care or coverage."
+        }
+      ],
+      "criteria": [
+        {
+          "criterion_id": "IMG-C1",
+          "clause_id": "IMG-2.1",
+          "label": "Qualifying diagnosis",
+          "fact": "diagnosis_documented",
+          "operator": "is_true",
+          "request_text": "A clinical note that states the qualifying diagnosis."
+        },
+        {
+          "criterion_id": "IMG-C2",
+          "clause_id": "IMG-2.2",
+          "label": "Conservative therapy",
+          "fact": "therapy_weeks",
+          "operator": "gte",
+          "request_text": "A therapy record showing start and end dates and at least 6 completed weeks.",
+          "threshold": 6
+        },
+        {
+          "criterion_id": "IMG-C3",
+          "clause_id": "IMG-2.3",
+          "label": "Specialist order",
+          "fact": "specialist_order",
+          "operator": "is_true",
+          "request_text": "The signed specialist order for the study."
+        },
+        {
+          "criterion_id": "IMG-C4",
+          "clause_id": "IMG-2.4",
+          "label": "Contraindication check",
+          "fact": "contraindication_check",
+          "operator": "is_true",
+          "request_text": "The completed contraindication screening form."
+        }
+      ]
+    }
+  ]
+}

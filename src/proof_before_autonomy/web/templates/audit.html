@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Audit{% endblock %}
+{% block main %}
+{{ ui.title("audit", "Audit log") }}
+{% if intact %}<p class="alert pass">{{ icon("seal") }}<span>The log is intact. Every event matches the hash stored with the one after it.</span></p>
+{% else %}<p class="alert block" role="alert">{{ icon("caution") }}<span><strong>The log has been altered.</strong> At least one event no longer matches its hash.</span></p>{% endif %}
+{% if events is none %}
+<div class="empty"><h2>{{ actor.name }} cannot read the log</h2>{{ ui.denied_hint("the governance auditor, operator or medical director") }}</div>
+{% elif events %}
+<div class="scroll" tabindex="0" role="region" aria-label="Audit events"><table>
+  <thead><tr><th scope="col">Time</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">On</th><th scope="col">Result</th><th scope="col">Reason</th></tr></thead>
+  <tbody>{% for e in events %}<tr><td>{{ when(e.at, seconds=true) }}</td><td>{{ e.role }}</td><td>{{ e.action }}</td><td>{{ e.subject }}</td><td>{{ e.result }}</td><td>{{ e.reason }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p>No events yet.</p>{% endif %}
+{% endblock %}

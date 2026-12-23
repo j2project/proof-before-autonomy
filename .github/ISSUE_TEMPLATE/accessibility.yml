@@ -1,0 +1,13 @@
+name: Something is hard to use
+description: A barrier with a keyboard, screen reader, zoom, contrast, motion or language.
+labels: [accessibility]
+body:
+  - type: textarea
+    id: barrier
+    attributes: { label: "What were you trying to do, and what got in the way?" }
+    validations: { required: true }
+  - type: input
+    id: setup
+    attributes:
+      label: Your setup
+      description: Browser, and any assistive technology, zoom level or theme.

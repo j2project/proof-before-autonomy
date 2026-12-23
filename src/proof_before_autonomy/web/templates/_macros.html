@@ -1,0 +1,39 @@
+{# Shared pieces. Icons are decorative; the text beside them carries the meaning. #}
+
+{% macro tile(name, tone="", small=false) -%}
+<span class="tile {{ tone }}{% if small %} small{% endif %}">{{ icon(name, "" if small else "lg") }}</span>
+{%- endmacro %}
+
+{% macro title(name, text, tone="") -%}
+<h1 class="titled">{{ tile(name, tone) }}<span>{{ text }}</span></h1>
+{%- endmacro %}
+
+{% macro heading(id, name, text) -%}
+<h2 id="{{ id }}" class="titled">{{ icon(name) }}<span>{{ text }}</span></h2>
+{%- endmacro %}
+
+{# A status that explains itself: activate it to read what it means. #}
+{% macro badge(code, count=none) -%}
+{%- set label, tone, meaning = term(code) -%}
+{%- set id = next_id() -%}
+<button type="button" class="badge {{ tone }}" popovertarget="{{ id }}" data-tip="{{ meaning }}">{{ icon(code) }}{{ label }}{% if count is not none %} <span class="count">{{ count }}</span>{% endif %}</button>
+<span popover id="{{ id }}" class="explain"><strong>{{ label }}</strong> {{ meaning }}</span>
+{%- endmacro %}
+
+{# The same status where a button cannot go, such as inside a summary. #}
+{% macro chip(code) -%}
+{%- set label, tone, _ = term(code) -%}
+<span class="chip {{ tone }}">{{ label }}</span>
+{%- endmacro %}
+
+{# A section that shows its heading and size, and opens on request. #}
+{% macro fold(id, name, text, count=none, open=false) -%}
+<section class="fold" aria-labelledby="{{ id }}"><details{% if open %} open{% endif %}>
+  <summary><h2 id="{{ id }}" class="titled">{{ icon(name) }}<span>{{ text }}</span>{% if count is not none %} <span class="count">{{ count }}</span>{% endif %}</h2></summary>
+  <div class="body">{{ caller() }}</div>
+</details></section>
+{%- endmacro %}
+
+{% macro denied_hint(allowed_text) -%}
+<p class="hint">{{ icon("persona") }}<span>{{ actor.name }} cannot do this. Switch persona at the top of the page to {{ allowed_text }}.</span></p>
+{%- endmacro %}

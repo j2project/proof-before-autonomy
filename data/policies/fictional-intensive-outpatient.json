@@ -1,0 +1,133 @@
+{
+  "policy_id": "fictional-intensive-outpatient",
+  "versions": [
+    {
+      "policy_id": "fictional-intensive-outpatient",
+      "version": 1,
+      "title": "Intensive outpatient behavioral program",
+      "plan_id": "SYN-PLAN-CINDERPINE",
+      "service_codes": [
+        "SYN-BEH-100"
+      ],
+      "owner": "Fictional Behavioral Policy Desk",
+      "status": "APPROVED",
+      "effective_from": "2025-07-01",
+      "effective_to": "2026-05-31",
+      "risk_tier": "HIGH",
+      "clauses": [
+        {
+          "clause_id": "BEH-1.1",
+          "title": "Severity on a standard scale",
+          "text": "A severity score of at least 12 on the fictional 30-point scale is recorded."
+        },
+        {
+          "clause_id": "BEH-1.2",
+          "title": "Lower level of care attempted",
+          "text": "At least 4 outpatient sessions were completed before a higher level of care."
+        },
+        {
+          "clause_id": "BEH-1.3",
+          "title": "Safety plan on file",
+          "text": "A current safety plan is on file."
+        },
+        {
+          "clause_id": "BEH-1.4",
+          "title": "Status of this document",
+          "text": "This policy is fictional. It was written to exercise software and must not guide care or coverage."
+        }
+      ],
+      "criteria": [
+        {
+          "criterion_id": "BEH-C1",
+          "clause_id": "BEH-1.1",
+          "label": "Severity score",
+          "fact": "severity_score",
+          "operator": "gte",
+          "request_text": "A dated severity score on the 30-point scale.",
+          "threshold": 12
+        },
+        {
+          "criterion_id": "BEH-C2",
+          "clause_id": "BEH-1.2",
+          "label": "Outpatient sessions",
+          "fact": "outpatient_sessions",
+          "operator": "gte",
+          "request_text": "A session log showing at least 4 completed outpatient sessions.",
+          "threshold": 4
+        },
+        {
+          "criterion_id": "BEH-C3",
+          "clause_id": "BEH-1.3",
+          "label": "Safety plan",
+          "fact": "safety_plan",
+          "operator": "is_true",
+          "request_text": "The current safety plan."
+        }
+      ]
+    },
+    {
+      "policy_id": "fictional-intensive-outpatient",
+      "version": 2,
+      "title": "Intensive outpatient behavioral program",
+      "plan_id": "SYN-PLAN-CINDERPINE",
+      "service_codes": [
+        "SYN-BEH-100"
+      ],
+      "owner": "Fictional Behavioral Policy Desk",
+      "status": "APPROVED",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "risk_tier": "HIGH",
+      "clauses": [
+        {
+          "clause_id": "BEH-2.1",
+          "title": "Severity on a standard scale",
+          "text": "A severity score of at least 15 on the fictional 30-point scale is recorded."
+        },
+        {
+          "clause_id": "BEH-2.2",
+          "title": "Lower level of care attempted",
+          "text": "At least 6 outpatient sessions were completed before a higher level of care."
+        },
+        {
+          "clause_id": "BEH-2.3",
+          "title": "Safety plan on file",
+          "text": "A current safety plan is on file."
+        },
+        {
+          "clause_id": "BEH-2.4",
+          "title": "Status of this document",
+          "text": "This policy is fictional. It was written to exercise software and must not guide care or coverage."
+        }
+      ],
+      "criteria": [
+        {
+          "criterion_id": "BEH-C1",
+          "clause_id": "BEH-2.1",
+          "label": "Severity score",
+          "fact": "severity_score",
+          "operator": "gte",
+          "request_text": "A dated severity score on the 30-point scale.",
+          "threshold": 15
+        },
+        {
+          "criterion_id": "BEH-C2",
+          "clause_id": "BEH-2.2",
+          "label": "Outpatient sessions",
+          "fact": "outpatient_sessions",
+          "operator": "gte",
+          "request_text": "A session log showing at least 6 completed outpatient sessions.",
+          "threshold": 6
+        },
+        {
+          "criterion_id": "BEH-C3",
+          "clause_id": "BEH-2.3",
+          "label": "Safety plan",
+          "fact": "safety_plan",
+          "operator": "is_true",
+          "request_text": "The current safety plan."
+        }
+      ]
+    }
+  ]
+}

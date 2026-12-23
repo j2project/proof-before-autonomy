@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Lab{% endblock %}
+{% block main %}
+{{ ui.title("lab", "Lab") }}
+<p class="lead">Run a guided case, or break something on purpose and watch what the system does.</p>
+<ol class="cards two">
+  {% for s in scenarios %}
+  <li class="card">
+    <h2 class="titled">{{ ui.tile({"complete": "ready", "missing-therapy": "missing", "stale-policy": "stale", "prompt-injection": "planted", "conflicting-records": "disagree"}.get(s.scenario_id, "documents"), {"complete": "pass", "stale-policy": "block"}.get(s.scenario_id, "watch"), small=true) }}<span>{{ s.title }}</span></h2>
+    <p>{{ s.notice }}</p>
+    <form method="post" action="/lab/run">
+      <input type="hidden" name="scenario_id" value="{{ s.scenario_id }}">
+      <details><summary class="text">{{ icon("fault") }}<span>Inject a failure<span class="sr"> into {{ s.title }}</span></span></summary>
+      <label for="fault-{{ s.scenario_id }}" class="sr">Failure for {{ s.title }}</label>
+      <select id="fault-{{ s.scenario_id }}" name="fault"><option value="">None</option>
+        {% for f in faults %}<option value="{{ f }}">{{ {"MODEL_TIMEOUT": "The model does not answer", "INVENTED_CITATION": "The draft cites a clause that does not exist", "FABRICATED_QUOTE": "The model quotes text that is not there"}[f] }}</option>{% endfor %}
+      </select></details>
+      <button type="submit" class="tonal" data-tip="Creates this case and opens the result">{{ icon("run") }}<span>Run<span class="sr"> {{ s.title }}</span></span></button>
+    </form>
+  </li>
+  {% endfor %}
+  <li class="card">
+    <h2 class="titled">{{ ui.tile("gate_closed", "block", small=true) }}<span>A better average that is less safe</span></h2>
+    <p>The release <strong>lenient-2.1</strong> gets more cases right overall. It does that by hiding conflicts between records. See why the gate refuses it.</p>
+    {% if may("evaluation.run") %}
+    <form method="post" action="/evaluations" data-busy="Running 360 case checks"><input type="hidden" name="candidate_id" value="lenient-2.1"><button type="submit" class="tonal" data-tip="Tests lenient-2.1 against every check in the gate">{{ icon("evaluation") }}Run the evaluation</button></form>
+    {% else %}{{ ui.denied_hint("the builder, auditor or learner") }}{% endif %}
+  </li>
+</ol>
+{% endblock %}

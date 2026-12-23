@@ -1,0 +1,65 @@
+{% import "_macros.html" as ui with context %}
+<!doctype html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="{{ theme }}">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false}'>
+  <title>{% block title %}{% endblock %} | Proof Before Autonomy</title>
+  <link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/app.js" defer blocking="render"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="boundary">Synthetic demonstration, not for production. No real people, payers or policies. A person makes every decision.</p>
+<header class="site">
+  <div class="top">
+    <a class="brand" href="/">{{ icon("gate_open") }}Proof Before Autonomy</a>
+    <form class="prefs" method="post" action="/preferences">
+      <label for="actor">{{ icon("persona") }}<span>Persona <span class="muted">(simulated)</span></span></label>
+      <select id="actor" name="actor">
+        {% for a in actors %}<option value="{{ a.actor_id }}"{% if a.actor_id == actor.actor_id %} selected{% endif %}>{{ a.name }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="quiet" data-tip="Use the app as the chosen persona. {{ actor.name }}: {{ actor.describes }}">Switch</button>
+      <button type="submit" class="quiet" name="theme" value="{{ 'light' if theme == 'dark' else 'dark' }}" data-tip="Use {{ 'light' if theme == 'dark' else 'dark' }} colors on every page">{{ icon("sun" if theme == "dark" else "moon") }}{{ "Light" if theme == "dark" else "Dark" }} theme</button>
+    </form>
+  </div>
+  <nav aria-label="Main">
+    {% for href, name, label, tip in [
+      ("/", "queue", "Queue", "Cases waiting for a person"),
+      ("/lab", "lab", "Lab", "Run guided cases and switch on failures"),
+      ("/policies", "policy", "Policies", "Every version, with dates and owners"),
+      ("/evaluations", "evaluation", "Evaluations", "Test a release against the gate"),
+      ("/governance", "governance", "Governance", "Approvals, releases and emergency stop"),
+      ("/labeling", "label", "Labeling", "Check the automated judge by hand"),
+      ("/audit", "audit", "Audit", "Who did what, and why"),
+    ] %}
+    {% set current = here == href or here.startswith(href.rstrip("/") ~ "/") and href != "/" or (href == "/" and here.startswith("/cases")) %}
+    <a href="{{ href }}" data-tip="{{ tip }}"{% if current %} aria-current="page"{% endif %}>{{ icon(name) }}{{ label }}</a>
+    {% endfor %}
+  </nav>
+</header>
+{% if system.stop %}
+<section class="alert block" role="status">
+  {{ icon("halted") }}
+  <p><strong>Automated assessment is stopped.</strong> {{ system.stop.by }} stopped it at {{ when(system.stop.at) }}: {{ system.stop.reason }} People can still decide cases.</p>
+</section>
+{% endif %}
+<main id="main" tabindex="-1">
+{% block main %}{% endblock %}
+</main>
+<footer>
+  <div class="row">
+    <p>&copy; 2026 Proof Before Autonomy &middot; Julian Gutierrez</p>
+    <p class="links"><a href="/api/docs">API reference</a> <a href="/report">Judge calibration</a></p>
+  </div>
+  <p>Reference implementation. Not certified for HIPAA, FHIR or clinical use.</p>
+</footer>
+{% if notice %}<div class="toast pass" id="notice">{{ icon("met") }}<span role="status">{{ notice }}</span><a href="{{ here }}" aria-label="Dismiss" data-tip="Dismiss this message">{{ icon("close") }}</a></div>{% endif %}
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Governance{% endblock %}
+{% macro reason_form(action, label, uid, tip, style="quiet", name="seal") %}
+<form method="post" action="{{ action }}" class="inline">
+  <div class="grow"><label for="{{ uid }}">Reason</label><input id="{{ uid }}" name="reason" required minlength="15" maxlength="1000"></div>
+  <button type="submit" class="{{ style }}" data-tip="{{ tip }}">{{ icon(name) }}<span>{{ label }}</span></button>
+</form>
+{% endmacro %}
+{% macro approved_by(rows) %}
+<p><span class="seats">{% for n in range(required) %}<span{% if n < rows|length %} class="filled"{% endif %}>{{ icon("persona") }}</span>{% endfor %}</span><strong>{{ rows|length }} of {{ required }} approvals.</strong>{% for a in rows %} {{ a.actor_id.replace("-", " ")|capitalize }}: {{ a.reason }}{% endfor %}</p>
+{% endmacro %}
+{% block main %}
+{{ ui.title("governance", "Governance") }}
+<p class="lead">Changes need two people. Stopping needs one.</p>
+
+<section class="card" aria-labelledby="stop" data-keep="stop">
+  <h2 id="stop" class="titled">{{ ui.tile("halted" if system.stop else "running", "block" if system.stop else "pass", small=true) }}<span>Emergency stop</span></h2>
+  <p>{% if system.stop %}Stopped. New cases go straight to a person without a recommendation.{% else %}Running. Stopping sends new cases straight to a person, with no recommendation.{% endif %}</p>
+  {% if may("system.stop") %}
+    {% if system.stop %}{{ reason_form("/governance/resume", "Resume assessment", "stop-reason", "Lets the system assess new cases again", "primary", "run") }}
+    {% else %}{{ reason_form("/governance/stop", "Stop assessment", "stop-reason", "Sends every new case straight to a person", "danger", "halted") }}{% endif %}
+  {% else %}{{ ui.denied_hint("the operator or the medical director") }}{% endif %}
+</section>
+
+<section aria-labelledby="releases">{{ ui.heading("releases", "release", "Releases") }}
+<ul class="cards two">
+  {% for r in releases %}
+  {% set cid = r.candidate.candidate_id %}
+  <li class="card{% if r.active %} accent{% endif %}" data-keep="{{ cid }}">
+    <div class="row"><h3 class="titled">{{ ui.tile("release", "pass" if r.active else "", small=true) }}<span>{{ cid }}{% if r.active %} (active){% endif %}</span></h3>{% if r.decision and not r.active %}{{ ui.badge(r.decision) }}{% endif %}</div>
+    <p>{{ r.candidate.summary }}</p>
+    {% if r.active %}
+      {% if may("candidate.rollback") %}{{ reason_form("/governance/rollback", "Roll back", "rollback-reason", "Returns to the release that was active before this one", "quiet", "rollback") }}{% endif %}
+    {% elif r.decision is none %}<p><a href="/evaluations">Run its evaluation</a> before anyone can approve it.</p>
+    {% elif r.decision != "PROMOTE" %}<p>The gate refused this release. Approval cannot override that.</p>
+    {% else %}
+      {{ approved_by(r.approvals) }}
+      {% if r.approvals|length < required %}
+        {% if may("candidate.approve") %}{{ reason_form("/governance/releases/" ~ cid ~ "/approve", "Approve release", "approve-" ~ cid, "Records your approval. Two people must approve", "tonal") }}
+        {% else %}{{ ui.denied_hint("the governance auditor or the medical director") }}{% endif %}
+      {% elif may("candidate.promote") %}{{ reason_form("/governance/releases/" ~ cid ~ "/promote", "Promote release", "promote-" ~ cid, "Makes this the active release", "primary", "up") }}
+      {% else %}{{ ui.denied_hint("the builder") }}{% endif %}
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul></section>
+
+<section aria-labelledby="drafts">{{ ui.heading("drafts", "draft", "Draft policies") }}
+{% if drafts %}<ul class="cards">
+  {% for d in drafts %}
+  {% set p = d.policy %}{% set base = "/governance/policies/" ~ p.policy_id ~ "/" ~ p.version %}
+  <li class="card" data-keep="{{ p.policy_id }}">
+    <h3 class="titled">{{ ui.tile(p.policy_id, small=true) }}<a href="/policies/{{ p.policy_id }}">{{ p.title }}, version {{ p.version }}</a></h3>
+    <p>Would apply from {{ day(p.effective_from) }} and end the version before it.</p>
+    {{ approved_by(d.approvals) }}
+    {% if d.approvals|length < required %}
+      {% if may("policy.approve") %}{{ reason_form(base ~ "/approve", "Approve policy", "policy-reason", "Records your approval. Two people must approve", "tonal") }}
+      {% else %}{{ ui.denied_hint("the governance auditor or the medical director") }}{% endif %}
+    {% elif may("policy.publish") %}{{ reason_form(base ~ "/publish", "Publish policy", "policy-reason", "Puts this version in force from its start date", "primary", "policy") }}
+    {% else %}{{ ui.denied_hint("the policy steward") }}{% endif %}
+  </li>
+  {% endfor %}
+</ul>{% else %}<p>No drafts are waiting.</p>{% endif %}
+</section>
+{% endblock %}

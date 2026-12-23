@@ -1,0 +1,18 @@
+{
+  "about": "Registered threshold files. A file whose content no longer matches its hash is refused.",
+  "current": "v3",
+  "versions": {
+    "v1": {
+      "file": "gate.v1.json",
+      "sha256": "f69a77bdac5693eef2d7fdc9e30e0ea68f0d981bae676c5bddf780a0228635b0"
+    },
+    "v2": {
+      "file": "gate.v2.json",
+      "sha256": "f3774732938d12881473a1ae9386319c78904486aa1536e6870b9194e37913ea"
+    },
+    "v3": {
+      "file": "gate.v3.json",
+      "sha256": "123836d558344f97073a426d0157ca2d2d35993ce84d20a6d361dc3953c49798"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Judge calibration{% endblock %}
+{% block main %}
+{{ ui.title("agreement", "Judge calibration") }}
+<p class="alert {{ 'pass' if report.source == 'human' else 'watch' }}">{{ icon("met" if report.source == "human" else "caution") }}<strong>{{ report.provenance }}</strong></p>
+<p class="lead">How often an automated judge agrees with the reference labels on the same 40 drafts.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Calibration figures"><table>
+  <thead><tr><th scope="col">Measure</th><th scope="col">Value</th><th scope="col">Basis</th></tr></thead>
+  <tbody>{% for name, value, basis in rows %}<tr><th scope="row">{{ name }}</th><td>{{ value }}</td><td>{{ basis }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{{ ui.heading("agree", "agreement", "Where they agree and differ") }}
+<div class="scroll" tabindex="0" role="region" aria-label="Agreement table"><table>
+  <thead><tr><td></td><th scope="col">Reference: pass</th><th scope="col">Reference: fail</th></tr></thead>
+  <tbody><tr><th scope="row">Judge: pass</th><td>{{ report.tp }}</td><td>{{ report.fp }}</td></tr><tr><th scope="row">Judge: fail</th><td>{{ report.fn }}</td><td>{{ report.tn }}</td></tr></tbody>
+</table></div>
+{{ ui.heading("before", "caution", "Before you quote these numbers") }}
+<ul>{% for c in report.caveats %}<li>{{ c }}</li>{% endfor %}<li>Calibration does not affect the promotion gate.</li></ul>
+<p><a href="/labeling">Label the items yourself</a></p>
+{% endblock %}

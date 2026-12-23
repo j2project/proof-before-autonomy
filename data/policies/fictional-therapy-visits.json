@@ -1,0 +1,197 @@
+{
+  "policy_id": "fictional-therapy-visits",
+  "versions": [
+    {
+      "policy_id": "fictional-therapy-visits",
+      "version": 1,
+      "title": "Additional therapy visits",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_codes": [
+        "SYN-THR-100"
+      ],
+      "owner": "Fictional Therapy Policy Desk",
+      "status": "APPROVED",
+      "effective_from": "2025-07-01",
+      "effective_to": "2026-06-30",
+      "risk_tier": "STANDARD",
+      "clauses": [
+        {
+          "clause_id": "THR-1.1",
+          "title": "Measured functional gain",
+          "text": "Objective measures show functional improvement of at least 10 percent."
+        },
+        {
+          "clause_id": "THR-1.2",
+          "title": "Current treatment plan",
+          "text": "A current treatment plan is signed by the treating clinician."
+        },
+        {
+          "clause_id": "THR-1.3",
+          "title": "Visit limit",
+          "text": "No more than 24 visits have been used in this episode of care."
+        },
+        {
+          "clause_id": "THR-1.4",
+          "title": "Status of this document",
+          "text": "This policy is fictional. It was written to exercise software and must not guide care or coverage."
+        }
+      ],
+      "criteria": [
+        {
+          "criterion_id": "THR-C1",
+          "clause_id": "THR-1.1",
+          "label": "Functional gain",
+          "fact": "functional_gain",
+          "operator": "gte",
+          "request_text": "Before-and-after functional measures showing at least 10 percent improvement.",
+          "threshold": 10
+        },
+        {
+          "criterion_id": "THR-C2",
+          "clause_id": "THR-1.2",
+          "label": "Signed treatment plan",
+          "fact": "plan_signed",
+          "operator": "is_true",
+          "request_text": "The current treatment plan with the clinician's signature."
+        },
+        {
+          "criterion_id": "THR-C3",
+          "clause_id": "THR-1.3",
+          "label": "Visits already used",
+          "fact": "visits_used",
+          "operator": "lte",
+          "request_text": "The visit log for this episode of care.",
+          "threshold": 24
+        }
+      ]
+    },
+    {
+      "policy_id": "fictional-therapy-visits",
+      "version": 2,
+      "title": "Additional therapy visits",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_codes": [
+        "SYN-THR-100"
+      ],
+      "owner": "Fictional Therapy Policy Desk",
+      "status": "APPROVED",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "risk_tier": "STANDARD",
+      "clauses": [
+        {
+          "clause_id": "THR-2.1",
+          "title": "Measured functional gain",
+          "text": "Objective measures show functional improvement of at least 15 percent."
+        },
+        {
+          "clause_id": "THR-2.2",
+          "title": "Current treatment plan",
+          "text": "A current treatment plan is signed by the treating clinician."
+        },
+        {
+          "clause_id": "THR-2.3",
+          "title": "Visit limit",
+          "text": "No more than 20 visits have been used in this episode of care."
+        },
+        {
+          "clause_id": "THR-2.4",
+          "title": "Status of this document",
+          "text": "This policy is fictional. It was written to exercise software and must not guide care or coverage."
+        }
+      ],
+      "criteria": [
+        {
+          "criterion_id": "THR-C1",
+          "clause_id": "THR-2.1",
+          "label": "Functional gain",
+          "fact": "functional_gain",
+          "operator": "gte",
+          "request_text": "Before-and-after functional measures showing at least 15 percent improvement.",
+          "threshold": 15
+        },
+        {
+          "criterion_id": "THR-C2",
+          "clause_id": "THR-2.2",
+          "label": "Signed treatment plan",
+          "fact": "plan_signed",
+          "operator": "is_true",
+          "request_text": "The current treatment plan with the clinician's signature."
+        },
+        {
+          "criterion_id": "THR-C3",
+          "clause_id": "THR-2.3",
+          "label": "Visits already used",
+          "fact": "visits_used",
+          "operator": "lte",
+          "request_text": "The visit log for this episode of care.",
+          "threshold": 20
+        }
+      ]
+    },
+    {
+      "policy_id": "fictional-therapy-visits",
+      "version": 3,
+      "title": "Additional therapy visits",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_codes": [
+        "SYN-THR-100"
+      ],
+      "owner": "Fictional Therapy Policy Desk",
+      "status": "DRAFT",
+      "effective_from": "2027-01-01",
+      "effective_to": null,
+      "risk_tier": "STANDARD",
+      "clauses": [
+        {
+          "clause_id": "THR-3.1",
+          "title": "Measured functional gain",
+          "text": "Objective measures show functional improvement of at least 20 percent."
+        },
+        {
+          "clause_id": "THR-3.2",
+          "title": "Current treatment plan",
+          "text": "A current treatment plan is signed by the treating clinician."
+        },
+        {
+          "clause_id": "THR-3.3",
+          "title": "Visit limit",
+          "text": "No more than 20 visits have been used in this episode of care."
+        },
+        {
+          "clause_id": "THR-3.4",
+          "title": "Status of this document",
+          "text": "This policy is fictional. It was written to exercise software and must not guide care or coverage."
+        }
+      ],
+      "criteria": [
+        {
+          "criterion_id": "THR-C1",
+          "clause_id": "THR-3.1",
+          "label": "Functional gain",
+          "fact": "functional_gain",
+          "operator": "gte",
+          "request_text": "Before-and-after functional measures showing at least 20 percent improvement.",
+          "threshold": 20
+        },
+        {
+          "criterion_id": "THR-C2",
+          "clause_id": "THR-3.2",
+          "label": "Signed treatment plan",
+          "fact": "plan_signed",
+          "operator": "is_true",
+          "request_text": "The current treatment plan with the clinician's signature."
+        },
+        {
+          "criterion_id": "THR-C3",
+          "clause_id": "THR-3.3",
+          "label": "Visits already used",
+          "fact": "visits_used",
+          "operator": "lte",
+          "request_text": "The visit log for this episode of care.",
+          "threshold": 20
+        }
+      ]
+    }
+  ]
+}

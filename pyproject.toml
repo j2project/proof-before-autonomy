@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "proof-before-autonomy"
+dynamic = ["version"]
+description = "A synthetic prior-authorization agent that has to prove itself before it is trusted."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Julian Gutierrez" }]
+dependencies = [
+  "fastapi>=0.168,<1",
+  "jinja2>=3.1.6,<4",
+  "mcp>=2.4,<3",
+  "opentelemetry-api>=1.46,<2",
+  "pydantic>=2.14,<3",
+  "python-multipart>=0.0.37",
+  "sqlalchemy>=2.1,<3",
+  "uvicorn>=0.58,<1",
+]
+
+[project.scripts]
+proof-before-autonomy = "proof_before_autonomy.cli:main"
+
+[dependency-groups]
+dev = [
+  "httpx>=0.29",
+  "mypy>=2.5",
+  "opentelemetry-sdk>=1.46,<2",
+  "pytest>=9.2",
+  "pytest-cov>=7.1",
+  "ruff>=0.17",
+]
+
+[tool.hatch.version]
+path = "src/proof_before_autonomy/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/proof_before_autonomy"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["A", "ARG", "B", "C4", "D1", "E", "F", "I", "N", "PIE", "PL", "PT", "RET", "RUF", "S", "SIM", "UP", "W"]
+ignore = [
+  "D102", "D105", "D107", # Docstrings where they add something, not on every method.
+  "D101", "D103",
+  "PLR0913", "PLR0917", "PLR2004", # Form fields and small literal numbers read well here.
+  "PLR0911", "PLR0912",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/proof_before_autonomy/web/icons.py" = ["E501"] # Path data reads worse when wrapped.
+"tests/*" = ["ARG", "D", "PLC0415", "S"]
+"src/proof_before_autonomy/cli.py" = ["PLC0415"]        # Lazy imports keep commands quick.
+"src/proof_before_autonomy/mcp_server.py" = ["PLC0415"]
+"src/proof_before_autonomy/web/app.py" = ["S101"]       # Asserts narrow handler types.
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "scripts"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers --strict-config"
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["proof_before_autonomy"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "\\.\\.\\.$"]

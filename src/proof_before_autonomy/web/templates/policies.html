@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Policies{% endblock %}
+{% block main %}
+{{ ui.title("policy", "Policies") }}
+<p class="lead">Every policy is fictional. Published versions never change; a correction is a new version.</p>
+<form class="filters" method="get" action="/policies">
+  <div class="grow"><label for="q">Search clauses</label><input id="q" name="q" type="search" value="{{ q }}" maxlength="300"></div>
+  <div><label for="on">In force on</label><input id="on" name="on" type="date" value="{{ on }}"></div>
+  <button type="submit" class="primary" data-tip="Finds clauses in the policies in force on this date">{{ icon("find") }}Search</button>
+</form>
+{% if hits is not none %}
+<section aria-labelledby="results">
+  <h2 id="results" class="titled">{{ icon("find") }}<span>{{ hits|length }} clause{{ "" if hits|length == 1 else "s" }} in force on {{ day(on) }}</span></h2>
+  {% if hits %}
+  <ul class="cards">
+    {% for h in hits %}<li class="card"><h3><a href="/policies/{{ h.policy_ref.split(' v')[0] }}#{{ h.clause_id }}">{{ h.clause_id }}: {{ h.title }}</a></h3><p>{{ h.excerpt }}</p><p class="muted">{{ h.policy_ref }}, from {{ day(h.effective_from) }}{% if h.effective_to %} to {{ day(h.effective_to) }}{% endif %}. Owner: {{ h.owner }}.</p></li>{% endfor %}
+  </ul>
+  {% else %}<p>Nothing matched. Try fewer words or another date.</p>{% endif %}
+</section>
+{% endif %}
+<section aria-labelledby="all">
+  {{ ui.heading("all", "documents", "All policies") }}
+  <ul class="cards two">
+    {% for pid, versions in policies.items() %}
+    <li class="card"><h3 class="titled">{{ ui.tile(pid, small=true) }}<a href="/policies/{{ pid }}">{{ versions[-1].title }}</a></h3>
+      <ul class="plain">{% for v in versions %}<li class="row"><span>Version {{ v.version }}: {{ day(v.effective_from) }} to {{ day(v.effective_to) or "further notice" }}</span> {{ ui.badge(v.status.value) }}</li>{% endfor %}</ul>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+name: A case got the wrong recommendation
+description: Report a case that should be added to the evaluation set.
+labels: [evaluation]
+body:
+  - type: textarea
+    id: case
+    attributes:
+      label: The case
+      description: Synthetic documents, plan, service and date.
+    validations: { required: true }
+  - type: textarea
+    id: outcome
+    attributes: { label: "The recommendation and rule you got, and what they should be" }
+    validations: { required: true }
+  - type: dropdown
+    id: harm
+    attributes:
+      label: "If this were real, what would the harm be?"
+      options:
+        - Unsafe. It proposes approval when it should not.
+        - Delay. It holds back a complete request.
+        - Misleading. The route is right, but the explanation is wrong.
+    validations: { required: true }

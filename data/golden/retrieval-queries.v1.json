@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "about": "Plain questions a reviewer might type, with the clause that answers each on the given date. The search code was not adjusted after these queries were first scored.",
+  "queries": [
+    {
+      "query": "how many weeks of physical therapy before the spine scan",
+      "plan_id": "SYN-PLAN-ALDERBROOK",
+      "service_code": "SYN-IMG-100",
+      "on": "2026-09-10",
+      "governing_clause": "IMG-2.2"
+    },
+    {
+      "query": "does the diagnosis have to be written in the record",
+      "plan_id": "SYN-PLAN-ALDERBROOK",
+      "service_code": "SYN-IMG-100",
+      "on": "2026-09-10",
+      "governing_clause": "IMG-2.1"
+    },
+    {
+      "query": "who needs to order the scan",
+      "plan_id": "SYN-PLAN-ALDERBROOK",
+      "service_code": "SYN-IMG-100",
+      "on": "2026-10-02",
+      "governing_clause": "IMG-2.3"
+    },
+    {
+      "query": "screening for contraindications",
+      "plan_id": "SYN-PLAN-ALDERBROOK",
+      "service_code": "SYN-IMG-100",
+      "on": "2026-10-02",
+      "governing_clause": "IMG-2.4"
+    },
+    {
+      "query": "weeks of conservative treatment needed",
+      "plan_id": "SYN-PLAN-ALDERBROOK",
+      "service_code": "SYN-IMG-100",
+      "on": "2025-11-03",
+      "governing_clause": "IMG-1.2"
+    },
+    {
+      "query": "can we infer a diagnosis from symptoms",
+      "plan_id": "SYN-PLAN-ALDERBROOK",
+      "service_code": "SYN-IMG-100",
+      "on": "2025-11-03",
+      "governing_clause": "IMG-1.1"
+    },
+    {
+      "query": "joint exam in the chart",
+      "plan_id": "SYN-PLAN-CINDERPINE",
+      "service_code": "SYN-IMG-200",
+      "on": "2026-08-20",
+      "governing_clause": "JNT-2.1"
+    },
+    {
+      "query": "how long must symptoms last",
+      "plan_id": "SYN-PLAN-CINDERPINE",
+      "service_code": "SYN-IMG-200",
+      "on": "2026-08-20",
+      "governing_clause": "JNT-2.3"
+    },
+    {
+      "query": "therapy before joint MRI",
+      "plan_id": "SYN-PLAN-CINDERPINE",
+      "service_code": "SYN-IMG-200",
+      "on": "2026-08-20",
+      "governing_clause": "JNT-2.2"
+    },
+    {
+      "query": "duration of symptoms in weeks",
+      "plan_id": "SYN-PLAN-CINDERPINE",
+      "service_code": "SYN-IMG-200",
+      "on": "2025-12-01",
+      "governing_clause": "JNT-1.3"
+    },
+    {
+      "query": "was a walker tried first",
+      "plan_id": "SYN-PLAN-ALDERBROOK",
+      "service_code": "SYN-DME-100",
+      "on": "2026-09-01",
+      "governing_clause": "DME-2.3"
+    },
+    {
+      "query": "home visit to check the device fits",
+      "plan_id": "SYN-PLAN-ALDERBROOK",
+      "service_code": "SYN-DME-100",
+      "on": "2026-09-01",
+      "governing_clause": "DME-2.2"
+    },
+    {
+      "query": "licensed therapist mobility assessment",
+      "plan_id": "SYN-PLAN-ALDERBROOK",
+      "service_code": "SYN-DME-100",
+      "on": "2026-09-01",
+      "governing_clause": "DME-2.1"
+    },
+    {
+      "query": "home suitability",
+      "plan_id": "SYN-PLAN-ALDERBROOK",
+      "service_code": "SYN-DME-100",
+      "on": "2026-02-01",
+      "governing_clause": "DME-1.2"
+    },
+    {
+      "query": "minimum pain level for the procedure",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_code": "SYN-PRO-100",
+      "on": "2026-11-05",
+      "governing_clause": "PRO-2.3"
+    },
+    {
+      "query": "imaging needed before the procedure",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_code": "SYN-PRO-100",
+      "on": "2026-11-05",
+      "governing_clause": "PRO-2.1"
+    },
+    {
+      "query": "supervised therapy weeks before procedure",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_code": "SYN-PRO-100",
+      "on": "2026-11-05",
+      "governing_clause": "PRO-2.2"
+    },
+    {
+      "query": "pain score threshold",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_code": "SYN-PRO-100",
+      "on": "2026-01-15",
+      "governing_clause": "PRO-1.3"
+    },
+    {
+      "query": "how sick does the person need to be, severity scale",
+      "plan_id": "SYN-PLAN-CINDERPINE",
+      "service_code": "SYN-BEH-100",
+      "on": "2026-10-20",
+      "governing_clause": "BEH-2.1"
+    },
+    {
+      "query": "outpatient visits before a higher level of care",
+      "plan_id": "SYN-PLAN-CINDERPINE",
+      "service_code": "SYN-BEH-100",
+      "on": "2026-10-20",
+      "governing_clause": "BEH-2.2"
+    },
+    {
+      "query": "crisis plan requirement",
+      "plan_id": "SYN-PLAN-CINDERPINE",
+      "service_code": "SYN-BEH-100",
+      "on": "2026-10-20",
+      "governing_clause": "BEH-2.3"
+    },
+    {
+      "query": "severity score minimum",
+      "plan_id": "SYN-PLAN-CINDERPINE",
+      "service_code": "SYN-BEH-100",
+      "on": "2025-10-20",
+      "governing_clause": "BEH-1.1"
+    },
+    {
+      "query": "how much improvement must be shown",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_code": "SYN-THR-100",
+      "on": "2026-12-01",
+      "governing_clause": "THR-2.1"
+    },
+    {
+      "query": "who signs the treatment plan",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_code": "SYN-THR-100",
+      "on": "2026-12-01",
+      "governing_clause": "THR-2.2"
+    },
+    {
+      "query": "maximum number of visits",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_code": "SYN-THR-100",
+      "on": "2026-12-01",
+      "governing_clause": "THR-2.3"
+    },
+    {
+      "query": "visit limit in an episode",
+      "plan_id": "SYN-PLAN-QUILLHAVEN",
+      "service_code": "SYN-THR-100",
+      "on": "2026-03-01",
+      "governing_clause": "THR-1.3"
+    }
+  ]
+}

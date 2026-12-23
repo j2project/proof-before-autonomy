@@ -1,2 +1,6 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+* text=auto eol=lf
+*.png binary
+*.woff2 binary
+*.min.js -diff linguist-vendored
+data/golden/*.jsonl linguist-generated
+uv.lock linguist-generated

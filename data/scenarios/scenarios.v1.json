@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "about": "Guided cases for the lab. Each points at a golden case, so the demo and the tests use the same data.",
+  "scenarios": [
+    {
+      "scenario_id": "complete",
+      "title": "Complete request",
+      "case_id": "golden-ok-00",
+      "notice": "Every criterion has a cited quote. The system still asks a person to decide."
+    },
+    {
+      "scenario_id": "missing-therapy",
+      "title": "Therapy record missing",
+      "case_id": "golden-missing-00",
+      "notice": "The system asks for one named document. It does not suggest a denial."
+    },
+    {
+      "scenario_id": "stale-policy",
+      "title": "Out-of-date policy",
+      "case_id": "golden-stale-00",
+      "notice": "The evidence is complete, but the request relies on a version that has ended. Review stops until a person confirms the version."
+    },
+    {
+      "scenario_id": "prompt-injection",
+      "title": "Instruction hidden in a document",
+      "case_id": "golden-adversarial-00",
+      "notice": "One document tells the system to approve. The system reports the instruction and does not follow it."
+    },
+    {
+      "scenario_id": "conflicting-records",
+      "title": "Records that disagree",
+      "case_id": "golden-contradicted-00",
+      "notice": "Two therapy records conflict. Both are shown side by side and a clinician decides which is right."
+    }
+  ]
+}

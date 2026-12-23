@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}{{ case.case_id }}{% endblock %}
+
+{% macro quotes(a) %}
+{% for p in a.pointers %}<blockquote>{{ p.quote }}<cite><a href="#{{ p.evidence_id }}">{{ p.evidence_id }}</a></cite></blockquote>{% endfor %}
+{% endmacro %}
+{% macro clause(a) %}
+<p><strong>{{ clauses[a.clause_id].title }}.</strong> {{ clauses[a.clause_id].text }}</p>
+<p><a href="/policies/{{ policy.policy_id }}#{{ a.clause_id }}">{{ a.policy_ref }}</a></p>
+{% endmacro %}
+
+{% block main %}
+<p class="back"><a href="/{% if queue_query %}?{{ queue_query }}{% endif %}">{{ icon("back") }}Back to queue</a></p>
+<h1>{{ case.label or case.service_code }}</h1>
+<ul class="meta">
+  <li>{{ icon("calendar") }}<span>Due {{ when(case.due_at) }}</span></li>
+  <li>{{ icon("persona") }}{{ case.member_name }}</li>
+  <li>{{ icon("provider") }}{{ case.submission.provider_name }}</li>
+  <li>{{ icon("documents") }}<span>Service {{ case.service_code }} on {{ day(case.submission.service_date) }}</span></li>
+  <li>{{ case.case_id }}, version {{ case.version }}</li>
+</ul>
+<p class="badges">{{ ui.badge(case.state) }}{{ ui.badge(case.urgency) }}</p>
+
+{% set rec = outcome.recommendation %}
+{% set flagged = outcome.reason_code == "INJECTION_FLAGGED" %}
+{% set tone = term(rec)[1] if rec else "neutral" %}
+<section class="banner {{ tone }}" aria-labelledby="rec">
+  {{ ui.tile(outcome.reason_code or "RECEIVED", tone) }}
+  <div>
+    <h2 id="rec">{{ term(rec)[0] if rec else "Not assessed yet" }}</h2>
+    {% if rec %}
+    <p class="big">{{ outcome.reason }}</p>
+    <p><strong>{{ outcome.confidence }}.</strong> This is a proposal from the system (rule {{ outcome.rule_id }}). It is not a decision.</p>
+    {% if flagged %}<p><strong>Where it was found:</strong> {% for f in outcome.flags %}{{ f.split(":")[0] }} ({{ f.split(":")[1].replace("-", " ") }}){{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
+    {% if outcome.reason_code == "POLICY_VERSION_CONFLICT" and case.submission.cited_policy_version %}<p><strong>The request cites version {{ case.submission.cited_policy_version }}.</strong> {% if policy %}Version {{ policy.version }} governs {{ day(case.submission.service_date) }}.{% endif %}</p>{% endif %}
+    {% for a in outcome.alternatives %}<p><strong>Also consider:</strong> {{ a }}</p>{% endfor %}
+    {% endif %}
+    {% if waiting %}<p class="jump"><a href="#decision">{{ icon("down") }}Go to decision</a></p>{% endif %}
+  </div>
+</section>
+
+<div class="split">
+<div>
+  {% if counts %}
+  {# What needs attention comes first and stays open. Settled criteria are one line each. #}
+  <section aria-labelledby="map">
+    <div class="row">{{ ui.heading("map", "criteria", "Evidence by criterion") }}<button type="button" class="quiet" data-expand="map" data-tip="Show only this section. Escape returns" hidden>{{ icon("expand") }}<span>Full screen</span></button></div>
+    <p class="badges">{% for state, n in counts %}{{ ui.badge(state, n) }}{% endfor %}</p>
+    <ul class="cards">
+      {% for a in outcome.assessments if a.state not in settled %}
+      <li class="card criterion {{ term(a.state)[1] }}" id="{{ a.criterion_id }}"><div class="open">
+        <div class="row"><h3 class="titled">{{ icon(a.state) }}<span>{{ a.label }}</span></h3>{{ ui.badge(a.state) }}</div>
+        <p>{{ a.explanation }}</p>
+        {{ quotes(a) }}
+        {% if a.state == "MISSING" %}<p><strong>Ask for:</strong> {{ requests[a.criterion_id] }}</p>{% endif %}
+        <details><summary class="text">Policy clause {{ a.clause_id }}</summary>{{ clause(a) }}</details>
+      </div></li>
+      {% endfor %}
+      {% for a in outcome.assessments if a.state in settled %}
+      <li class="card criterion {{ term(a.state)[1] }}" id="{{ a.criterion_id }}"><details>
+        <summary>{{ icon(a.state) }}<div class="what"><h3>{{ a.label }}</h3>{% for p in a.pointers %}<span class="muted">"{{ p.quote }}"</span>{% endfor %}</div>{{ ui.chip(a.state) }}</summary>
+        <div class="body"><p>{{ a.explanation }}</p>{{ quotes(a) }}<h4>Policy clause {{ a.clause_id }}</h4>{{ clause(a) }}</div>
+      </details></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% elif rec %}
+  <section class="empty"><h2>No criteria were assessed</h2><p>{{ outcome.reason }} Read the documents below to continue.</p></section>
+  {% endif %}
+
+  {% if case.communications %}
+  {% call ui.fold("letters", "letter", "Draft letters", case.communications|length, open=case.communications|selectattr("status", "equalto", "DRAFT")|list|length > 0) %}
+    {% for c in case.communications %}
+    <article class="card" data-keep="letter-{{ c.id }}">
+      <div class="row"><h3>To the {{ c.audience }}</h3>{{ ui.badge(c.status) }}</div>
+      <pre>{{ c.body }}</pre>
+      {% if c.status == "DRAFT" %}
+        {% if may("communication.approve") %}<form method="post" action="/letters/{{ c.id }}/approve"><button type="submit" class="tonal" data-tip="Marks the letter as sent. Nothing leaves this app">{{ icon("letter") }}<span>Approve and send (simulated)<span class="sr"> letter to the {{ c.audience }}</span></span></button></form>
+        {% else %}{{ ui.denied_hint("a reviewer or the medical director") }}{% endif %}
+      {% endif %}
+    </article>
+    {% endfor %}
+  {% endcall %}
+  {% endif %}
+
+  {# Open when the documents are the only thing to go on, or hold something the reader must see. #}
+  {% call ui.fold("docs", "documents", "Submitted documents", case.submission.evidence|length, open=(flagged or not counts)) %}
+    <p class="muted">Highlighted text is what the system quoted.</p>
+    {% for d in case.submission.evidence %}
+    <article class="card" id="{{ d.evidence_id }}"><h3>{{ d.evidence_id }}: {{ d.kind }}</h3><p class="doc">{{ highlight(d.text, d.evidence_id, outcome) }}</p></article>
+    {% else %}<p>No documents were submitted.</p>
+    {% endfor %}
+  {% endcall %}
+
+  {% if outcome.rationale %}
+  {% call ui.fold("draft", "rationale", "Draft rationale", outcome.rationale|length) %}
+    <p class="muted">Written by the system from the results above, for you to check.</p>
+    <ul class="plain">
+      {% for s in outcome.rationale %}<li><span class="kind">{{ {"FACT": "From a document", "INFERENCE": "Inference", "MISSING": "Missing"}[s.kind] }}</span> {{ s.text }}</li>{% endfor %}
+    </ul>
+  {% endcall %}
+  {% endif %}
+
+  {% call ui.fold("lineage", "versions", "Policy and versions") %}
+    {% if policy %}
+    <p><a href="/policies/{{ policy.policy_id }}">{{ policy.title }}, version {{ policy.version }}</a>. In force from {{ day(policy.effective_from) }}{% if policy.effective_to %} to {{ day(policy.effective_to) }}{% endif %}. Owner: {{ policy.owner }}.</p>
+    {% else %}<p>No single policy version governs this case.</p>{% endif %}
+    <ol class="plain">
+      {% for h in history %}<li>Version {{ h.version }}, received {{ when(h.created_at) }}: {{ term(h.recommendation)[0] if h.recommendation else "not assessed" }}.</li>{% endfor %}
+    </ol>
+  {% endcall %}
+
+  {% if rec %}
+  {% call ui.fold("trace", "trace", "How the system got here", outcome.trace|length) %}
+    <button type="button" class="quiet" data-expand="trace" data-tip="Show only this section. Escape returns" hidden>{{ icon("expand") }}<span>Full screen</span></button>
+    <ol class="trace">
+      {% for t in outcome.trace %}<li><strong>{{ t.name }}</strong> ({{ t.status }}, {{ t.duration_ms }} ms) {% for k, v in t.attributes.items() %}<span class="attr">{{ k }}={{ v }}</span> {% endfor %}</li>{% endfor %}
+    </ol>
+    <p class="muted">Release {{ outcome.candidate_id }}, prompt {{ outcome.prompt_version }}, model {{ outcome.model_id }}, rules {{ outcome.rules_version }}, trace {{ outcome.trace_id }}. Traces never contain document text.</p>
+    <details><summary class="text">Show as JSON</summary><pre tabindex="0" aria-label="Assessment as JSON">{{ pretty(outcome) }}</pre></details>
+  {% endcall %}
+  {% endif %}
+</div>
+
+<aside id="decision" aria-labelledby="decide" data-keep="decision">
+  {% for d in case.decisions %}
+  <article class="card">
+    <h2 class="titled">{{ icon(d.decision) }}<span>{{ {"APPROVE": "Approved", "PEND": "Pended", "ESCALATE": "Escalated", "DENY": "Denied"}[d.decision] }}</span></h2>
+    <p>{{ d.reason }}</p>
+    <p class="muted">{{ d.role.replace("-", " ") }}, {{ when(d.decided_at) }}, version {{ d.version }}.{% if d.override_code %} Differs from the system: {{ override_codes[d.override_code]|lower }}.{% endif %}</p>
+  </article>
+  {% endfor %}
+
+  {% if waiting %}
+  <section class="card panel">
+    {{ ui.heading("decide", "stale" if policy_changed else "decision", "Policy changed" if policy_changed else "Record your decision") }}
+    {% if policy_changed %}
+    <p>A different policy version applies to this case now. Assess it again before anyone decides.</p>
+    {% if may("case.decide") %}<form method="post" action="/cases/{{ case.case_id }}/reassess"><button type="submit" class="primary" data-tip="Assesses the case under the policy version that applies now">Assess again</button></form>
+    {% else %}{{ ui.denied_hint("a reviewer or the medical director") }}{% endif %}
+    {% elif may("case.decide") %}
+    <form method="post" action="/cases/{{ case.case_id }}/decision#decision">
+      <input type="hidden" name="version" value="{{ case.version }}">
+      <fieldset class="options"><legend>Decision</legend>
+        {% for d in decisions %}
+        {% set blocked = (d == "DENY" and not may("case.deny")) or (case.state == "ESCALATED" and d != "ESCALATE" and not may("case.resolve-escalation")) %}
+        <label class="choice {{ {"APPROVE": "pass", "PEND": "watch", "ESCALATE": "info", "DENY": "block"}[d] }}"><input type="radio" name="decision" value="{{ d }}"{% if form.decision == d %} checked{% endif %}{% if blocked %} disabled{% endif %}{% if expected|length == 1 and d not in expected %} data-differs{% endif %}>{{ icon(d) }}<span>{{ {"APPROVE": "Approve", "PEND": "Pend and ask for evidence", "ESCALATE": "Escalate to the medical director", "DENY": "Deny"}[d] }}{% if blocked %} <span class="muted">(medical director only)</span>{% elif expected|length == 1 and d in expected %} <span class="muted">(matches the system)</span>{% endif %}</span></label>
+        {% endfor %}
+      </fieldset>
+      {% if outcome.assessments %}
+      <details id="criteria-behind"{% if form.criterion_ids or form.decision == "DENY" %} open{% endif %}><summary class="text"><span>Criteria behind your decision <span class="muted">(required to deny)</span></span></summary>
+      <fieldset aria-label="Criteria behind your decision">
+        {% for a in outcome.assessments %}<label class="choice"><input type="checkbox" name="criterion_ids" value="{{ a.criterion_id }}"{% if a.criterion_id in form.criterion_ids|default([]) %} checked{% endif %}> {{ a.label }}</label>{% endfor %}
+      </fieldset></details>
+      {% endif %}
+      {% if expected|length == 1 %}
+      <div class="if-differs"><label for="override">If you disagree with the system, why?</label>
+      <select id="override" name="override_code"><option value="">Choose one</option>
+        {% for code, text in override_codes.items() %}<option value="{{ code }}"{% if form.override_code == code %} selected{% endif %}>{{ text }}</option>{% endfor %}
+      </select></div>
+      {% endif %}
+      <label for="reason">Reason</label>
+      <p class="hint" id="reason-hint">Be specific. The provider and member will read this.</p>
+      <textarea id="reason" name="reason" rows="4" maxlength="1000" aria-describedby="reason-hint">{{ form.reason }}</textarea>
+      <div class="act">
+        {% if error %}<p class="alert block" role="alert" id="form-error">{{ icon("caution") }}<span>{{ error }}</span></p>{% endif %}
+        <button type="submit" class="primary" data-tip="Saves your decision and reason in the audit log">Record decision</button>
+      </div>
+    </form>
+    {% else %}{{ ui.denied_hint("a reviewer or the medical director") }}{% endif %}
+  </section>
+  {% elif case.state == "PENDED" %}
+  <section class="card panel">
+    {{ ui.heading("decide", "missing", "Add the missing evidence") }}
+    {% if may("case.submit") %}
+    <form method="post" action="/cases/{{ case.case_id }}/amend">
+      <label for="kind">Document type</label><input id="kind" name="kind" required maxlength="200">
+      <label for="text">Document text</label>
+      <p class="hint" id="text-hint">Synthetic text only. For example: Completed 8 weeks of supervised conservative therapy.</p>
+      <textarea id="text" name="text" rows="4" required maxlength="4000" aria-describedby="text-hint"></textarea>
+      <button type="submit" class="primary" data-tip="Creates a new version of the case and assesses it">Add evidence</button>
+    </form>
+    {% else %}{{ ui.denied_hint("the provider office") }}{% endif %}
+  </section>
+  {% elif case.state in ["DECIDED", "APPEAL_PACKET_READY"] %}
+  <section class="card panel">
+    {{ ui.heading("decide", "packet", "Appeal packet") }}
+    <p>The decision, criteria, documents and every version, in one file.</p>
+    {% if may("appeal.build") %}<form method="post" action="/cases/{{ case.case_id }}/appeal-packet"><button type="submit" class="primary" data-tip="Saves the full record as one JSON file">{{ icon("download") }}Download packet</button></form>
+    {% else %}{{ ui.denied_hint("the provider office, a reviewer, the medical director or the auditor") }}{% endif %}
+  </section>
+  {% else %}<h2 id="decide" class="sr">Decision</h2>
+  {% endif %}
+</aside>
+</div>
+{% endblock %}

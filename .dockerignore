@@ -1,0 +1,9 @@
+*
+!data
+!prompts
+!src
+!LICENSE
+!README.md
+!pyproject.toml
+!uv.lock
+**/__pycache__

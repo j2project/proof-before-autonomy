@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ versions[0].title }}{% endblock %}
+{% block main %}
+<p class="back"><a href="/policies">{{ icon("back") }}All policies</a></p>
+{{ ui.title(versions[0].policy_id, versions[0].title) }}
+{% for v in versions %}
+{% set current = v.covers(today) and v.status.value != "DRAFT" %}
+<section class="card{% if current %} accent{% endif %}" aria-labelledby="v{{ v.version }}">
+  <div class="row"><h2 id="v{{ v.version }}">Version {{ v.version }}</h2>{{ ui.badge(v.status.value) }}</div>
+  <p>{% if v.status.value == "DRAFT" %}<strong>Not in force.</strong> Planned from {{ day(v.effective_from) }}.{% elif v.covers(today) %}<strong>In force today.</strong> From {{ day(v.effective_from) }} to {{ day(v.effective_to) or "further notice" }}.{% elif v.effective_from > today %}<strong>Not in force yet.</strong> Starts {{ day(v.effective_from) }}.{% else %}<strong>Out of date.</strong> It applied from {{ day(v.effective_from) }} to {{ day(v.effective_to) }}.{% endif %} Owner: {{ v.owner }}. Plan: {{ v.plan_id }}. Service: {{ v.service_codes|join(", ") }}.</p>
+  <details{% if current %} open{% endif %}><summary class="text">Clauses</summary>
+  <dl>{% for c in v.clauses %}<dt id="{{ c.clause_id }}">{{ c.clause_id }}: {{ c.title }}</dt><dd>{{ c.text }}</dd>{% endfor %}</dl></details>
+</section>
+{% endfor %}
+{% endblock %}
