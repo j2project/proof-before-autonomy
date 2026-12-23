@@ -18,4 +18,5 @@ First public release. See the [release notes](docs/releases/v0.3.0.md).
 - Web application, JSON API, FHIR-shaped endpoints, MCP server and command line
 - Pages that open what needs attention and fold what is settled, with an icon family drawn for this subject
 - Short transitions, a tooltip on every button, and forms that return you to the same place
+- MCP server checked with MCP Inspector 2.13.0, a client separate from the SDK used in the tests
 - Browser sweep for accessibility, reflow, target size, tooltips, keyboard use and pages that jump

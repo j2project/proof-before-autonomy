@@ -70,6 +70,19 @@ Questionnaire answers are turned into text and read like any other document, so 
 | `run_evaluation_slice` | One slice of a release's results |
 | `get_trace_summary` | Steps, versions and the rule that fired |
 
+### Try it with MCP Inspector
+
+[MCP Inspector](https://github.com/modelcontextprotocol/inspector) is a separate client, and needs Node.js. Version 2.13.0 was tested. List the tools, then ask what one case is missing:
+
+```console
+npx @modelcontextprotocol/inspector --cli uv run proof-before-autonomy mcp --method tools/list
+npx @modelcontextprotocol/inspector --cli uv run proof-before-autonomy mcp --method tools/call --tool-name list_missing_evidence --tool-arg case_id=PA-00002
+```
+
+The server loads five guided cases the first time it runs. `PA-00002` is the one with a missing record.
+
+### Resources, prompts and writes
+
 There are also two resources (`policy://catalog`, `report://evaluation`) and two prompts (`review_case`, `investigate_slice`).
 
 `record_human_decision`, `publish_policy` and `promote_candidate` do not exist unless the operator sets `PBA_MCP_WRITES=1`. The operator also sets who is acting, with `PBA_MCP_ACTOR`. See [ADR-0006](adr/0006-mcp-writes-disabled.md).

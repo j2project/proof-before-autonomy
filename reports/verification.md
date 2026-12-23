@@ -1,6 +1,6 @@
 # Verification record
 
-Version 0.3.0, checked on 23 December 2026, on Windows 11 with Python 3.12.10 and Microsoft Edge. Only one computer was used.
+Version 0.3.0, checked on 23 December 2026. The local checks ran on one Windows 11 computer with Python 3.12.10 and Microsoft Edge. The same checks then ran on GitHub, on Linux and Windows, for the first public commit ([CI run](https://github.com/j2project/proof-before-autonomy/actions/runs/51393824357)).
 
 Read [what was not checked](#not-checked) first if you want to find problems.
 
@@ -17,7 +17,14 @@ Read [what was not checked](#not-checked) first if you want to find problems.
 | Review with only a keyboard, and with JavaScript off | Pass | Part of the sweep |
 | The page stays in place, within 2 pixels, when a form is sent | Pass for a refused decision, a recorded decision, a theme change and a policy approval | Part of the sweep |
 | Install from the lock file in a clean copy, run the demo, build the package | Pass. The install downloads packages. The demo needs no network or key | `uv sync --locked`, then `uv run proof-before-autonomy demo` |
-| MCP over standard input and output | 7 read tools by default, 10 when an operator turns writes on | `uv run proof-before-autonomy mcp` with any client |
+| Download the public repository, install it and run every check | Pass, 10 of 10 gates | Download the ZIP from GitHub, then run the commands above |
+| MCP over standard input and output, with the Python SDK client | 7 read tools by default, 10 when an operator turns writes on | Part of the automated tests |
+| MCP with a separate client, MCP Inspector 2.13.0 in command-line mode | Pass. It listed 7 read tools, 2 resources and 2 prompts, and called 2 tools. An unknown case returned a clear error. A call to record a decision was refused, because that tool does not exist by default | [Commands](../docs/interfaces.md#try-it-with-mcp-inspector) |
+| Tests, gates and demo on Linux and Windows | Pass | [CI run](https://github.com/j2project/proof-before-autonomy/actions/runs/51393824357) |
+| Browser sweep in Chromium on Linux | Pass | Same run |
+| Container builds, starts and answers its health check. Image scan finds no critical problem that has a fix | Pass | Same run |
+| Secrets in the Git history | None found (gitleaks) | Same run |
+| CodeQL for Python, JavaScript and workflow files | Completed | [CodeQL run](https://github.com/j2project/proof-before-autonomy/actions/runs/51393824398) |
 | Known vulnerabilities in dependencies | None reported for Python (pip-audit) or Node (npm audit) on this date | `npm audit` in `tests/ui`. CI runs both |
 | Markdown, YAML and internal links | No problems | |
 
@@ -48,10 +55,10 @@ The tests in [test_guarantees.py](../tests/test_guarantees.py) attack these prom
 
 | Item | Status |
 | --- | --- |
-| Container image and compose file | Written, never built |
-| GitHub workflows, including code, secret and image scans | Written, never run. The first push will run them |
-| macOS and Linux | Not run. CI is set up to use Linux and Windows |
-| Chrome, Firefox and Safari | Not run. Only Edge |
+| Release workflow | Written. It runs when a version tag is pushed |
+| macOS | Not run |
+| Firefox and Safari | Not run. Only Edge, and Chromium on Linux |
+| Other MCP clients, such as desktop assistants | Not tried |
 | Screen readers, voice control, and people with disabilities | Not tested |
 | Human reference labels | 0 of 40. All reference labels are seeded, not human |
 | A live language model or a live judge | None is connected |

@@ -1,6 +1,6 @@
 # Case study: the release that scored better and was refused
 
-*Draft. A reference implementation on synthetic data. Not a deployment, and no results from real care.*
+*A reference implementation on synthetic data. Not a deployment, and no results from real care.*
 
 ## The problem
 

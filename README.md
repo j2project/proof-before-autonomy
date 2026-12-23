@@ -1,5 +1,7 @@
 # Proof Before Autonomy
 
+[![CI](https://github.com/j2project/proof-before-autonomy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/j2project/proof-before-autonomy/actions/workflows/ci.yml)
+
 A small prior-authorization agent that has to prove itself before it is trusted. Rules route each case, a model only drafts, a person decides, and an evaluation gate can refuse a release that looks better on average but is less safe.
 
 > **Limits, first.** All data is synthetic. Every person, payer, policy and service code is fictional. This is a reference implementation: it is not for production, not a medical device, and not certified for HIPAA or FHIR. It uses a predictable mock model, so results show how the controls behave and not how well a language model performs. The system cannot deny a request.
@@ -76,6 +78,7 @@ The project includes a 40-item set for checking an automated judge, with **seede
 | Connect to it | [API, FHIR-shaped and MCP interfaces](docs/interfaces.md) |
 | Review risk | [Threat model and controls](docs/security-and-governance.md), [accessibility](docs/accessibility.md) |
 | Present it | [Demo and video scripts](docs/demo-script.md), [case study](docs/case-study.md) |
+| Read the story | [My AI agent scored better. The gate said no.](https://j2pro.net/articles/proof-before-autonomy.html) |
 | See what is missing | [Backlog](docs/backlog.md), [usability study protocol](docs/usability-study.md) |
 | Look up a term or source | [Glossary](docs/glossary.md), [references](docs/references.md) |
 
