@@ -20,7 +20,14 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
 from proof_before_autonomy.access import ACTORS, Actor, Permission
-from proof_before_autonomy.domain.models import Decision, EvidenceItem, Recommendation
+from proof_before_autonomy.domain.citations import pointer_is_verbatim
+from proof_before_autonomy.domain.models import (
+    CaseSubmission,
+    Decision,
+    EvidenceItem,
+    EvidencePointer,
+    Recommendation,
+)
 from proof_before_autonomy.domain.workflow import AWAITING_HUMAN
 from proof_before_autonomy.evals.calibration import (
     ITEM_COUNT,
@@ -74,6 +81,10 @@ TERMS: dict[str, tuple[str, str, str]] = {
     "NOT_MET": ("Not met", "block", "A document addresses this criterion and falls short of it."),
     "MISSING": ("Missing", "watch", "No submitted document addresses this criterion."),
     "CONTRADICTED": ("Records disagree", "block", "Two or more documents point different ways."),
+    "QUOTE_NOT_FOUND": (
+        "Quote not found", "block",
+        "The system quoted words that are not in the document. This finding does not count.",
+    ),
     "NOT_APPLICABLE": ("Not applicable", "neutral", "A documented exemption waives this."),
     "RECEIVED": ("Received", "neutral", "Stored and not assessed yet."),
     "HUMAN_REVIEW": ("Waiting for review", "info", "A reviewer can decide this now."),
@@ -88,6 +99,7 @@ TERMS: dict[str, tuple[str, str, str]] = {
     "DO_NOT_PROMOTE": ("Gate refused", "block", "At least one registered check failed."),
     "APPROVED": ("Approved", "pass", "Two people approved this version."),
     "DRAFT": ("Draft", "watch", "Not in force. It cannot govern a case."),
+    "LETTER_DRAFT": ("Draft", "watch", "Not sent. A person checks it first."),
     "SENT_SIMULATED": ("Sent (simulated)", "pass", "A person approved it. Nothing left this app."),
 }  # fmt: skip
 
@@ -261,11 +273,36 @@ def queue(
     return response
 
 
+def _without_forged_quotes(outcome: dict[str, Any], submission: dict[str, Any]) -> dict[str, Any]:
+    """Do not show a criterion as met when its quote is not in the document.
+
+    The rules already discard the draft and abstain. This is about the reader: a green
+    mark beside made-up words could still be believed. The stored record is unchanged.
+    """
+    source = CaseSubmission.model_validate(submission)
+    shown = []
+    for a in outcome.get("assessments", []):
+        real = [
+            p
+            for p in a["pointers"]
+            if pointer_is_verbatim(EvidencePointer.model_validate(p), source)
+        ]
+        forged = [p["evidence_id"] for p in a["pointers"] if p not in real]
+        if forged:
+            where = " and ".join(dict.fromkeys(forged))
+            words = f"The system quoted words that are not in {where}. Read {where} yourself."
+            shown.append({**a, "state": "QUOTE_NOT_FOUND", "pointers": real, "explanation": words})
+        else:
+            shown.append(a)
+    return {**outcome, "assessments": shown} if shown else outcome
+
+
 def _case_page(
     request: Request, service: Service, case_id: str, *, status_code: int = 200, **extra: Any
 ) -> Response:
     case = service.get_case(case_id)
-    outcome = case["outcome"] or {}
+    record = case["outcome"] or {}
+    outcome = _without_forged_quotes(record, case["submission"])
     policy = next(
         (v for v in service.corpus.all_versions() if v.ref == outcome.get("policy_ref")), None
     )
@@ -274,6 +311,7 @@ def _case_page(
     context = {
         "case": case,
         "outcome": outcome,
+        "record": record,
         "policy": policy,
         "clauses": {c.clause_id: c for c in policy.clauses} if policy else {},
         "requests": {c.criterion_id: c.request_text for c in policy.criteria} if policy else {},

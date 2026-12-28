@@ -21,7 +21,7 @@
   {% endfor %}
   <li class="card">
     <h2 class="titled">{{ ui.tile("gate_closed", "block", small=true) }}<span>A better average that is less safe</span></h2>
-    <p>The release <strong>lenient-2.1</strong> gets more cases right overall. It does that by hiding conflicts between records. See why the gate refuses it.</p>
+    <p>The release <strong>lenient-2.1</strong> gets more cases right overall. It also hides conflicts between records, and the average does not show that. See why the gate refuses it.</p>
     {% if may("evaluation.run") %}
     <form method="post" action="/evaluations" data-busy="Running 360 case checks"><input type="hidden" name="candidate_id" value="lenient-2.1"><button type="submit" class="tonal" data-tip="Tests lenient-2.1 against every check in the gate">{{ icon("evaluation") }}Run the evaluation</button></form>
     {% else %}{{ ui.denied_hint("the builder, auditor or learner") }}{% endif %}
