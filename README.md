@@ -8,6 +8,12 @@ A small prior-authorization agent that has to prove itself before it is trusted.
 
 ![A case with one missing record. The page proposes asking for it and shows the evidence for the other three criteria.](reports/screenshots/case-missing-evidence.png)
 
+## Try it in your browser
+
+**[Open the online copy](https://j2project.github.io/proof-before-autonomy/)**. There is nothing to install. The lab, the queue filters and the release tests work. It is read-only, so the other forms are off ([why](docs/adr/0018-read-only-demo.md)).
+
+Start in the lab: forge a quote, and see who gets the case.
+
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/). There is no account, API key or model download.
@@ -31,7 +37,7 @@ uv run proof-before-autonomy serve    # the full application at http://localhost
 
 ## The refusal
 
-Release `lenient-2.1` reads more phrasing than the current release, so its average goes up. It does this partly by quietly resolving records that disagree.
+Release `lenient-2.1` reads more phrasing than the current release, so it gets 10 more simple cases right. It also quietly resolves 6 pairs of records that disagree, and each of those became an unsafe approval. The average shows only the net gain of 4.
 
 | Golden set | Current release | `lenient-2.1` |
 | --- | --- | --- |

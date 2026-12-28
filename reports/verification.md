@@ -1,6 +1,11 @@
 # Verification record
 
-Version 0.3.0, checked on 23 December 2026. The local checks ran on one Windows 11 computer with Python 3.12.10 and Microsoft Edge. The same checks then ran on GitHub, on Linux and Windows, for the first public commit ([CI run](https://github.com/j2project/proof-before-autonomy/actions/runs/51393824357)).
+Version 0.3.0. This record covers two rounds:
+
+- **23 December 2026:** the first public commit, on one Windows 11 computer with Python 3.12.10 and Microsoft Edge, and then on GitHub, on Linux and Windows ([CI run](https://github.com/j2project/proof-before-autonomy/actions/runs/51393824357)).
+- **27 December 2026:** the code for the `v0.3.0` tag, from a fresh clone on the same computer, with Google Chrome. Rows marked with this date were repeated then.
+
+The other rows are from 23 December. No data set, threshold, policy, prompt or routing rule has changed since. GitHub runs its own checks on the pull request, on `main` and again on the tag.
 
 Read [what was not checked](#not-checked) first if you want to find problems.
 
@@ -8,12 +13,13 @@ Read [what was not checked](#not-checked) first if you want to find problems.
 
 | Check | Result | Repeat it |
 | --- | --- | --- |
-| Format, lint, types | Pass | `uv run python scripts/check.py` |
-| Automated tests | 315 of 315 pass, 95.7% coverage of lines and branches | Same command |
-| Case sets and decision index match their source | Pass | Same command |
-| Static accessibility and security rules | Pass | Same command |
-| Gate outcomes | `broad-2.0` passes. `lenient-2.1` and `marginal-1.1` are refused, as designed | Same command, or [evaluation report](evaluation.md) |
-| Browser sweep | 174 views (29 states, 2 themes, 3 widths), no problems found | `uv run node sweep.mjs` in `tests/ui` |
+| Format, lint, types | Pass, 27 December | `uv run python scripts/check.py` |
+| Automated tests | 331 of 331 pass, 95.9% coverage of lines and branches, 27 December | Same command |
+| Case sets and decision index match their source | Pass, 27 December | Same command |
+| Static accessibility and security rules | Pass, 27 December | Same command |
+| Gate outcomes | `broad-2.0` passes. `lenient-2.1` and `marginal-1.1` are refused, as designed, 27 December | Same command, or [evaluation report](evaluation.md) |
+| Browser sweep | 174 views (29 states, 2 themes, 3 widths), no problems found, 27 December | `uv run node sweep.mjs` in `tests/ui` |
+| Read-only online copy | 88 pages. Every link and every choice in a form leads to a page, and no form that records something can be used. 132 views in a browser (22 pages, 2 themes, 3 widths), no problems found, 27 December | `uv run python scripts/build_demo.py`, then `node tests/ui/demo.mjs` |
 | Review with only a keyboard, and with JavaScript off | Pass | Part of the sweep |
 | The page stays in place, within 2 pixels, when a form is sent | Pass for a refused decision, a recorded decision, a theme change and a policy approval | Part of the sweep |
 | Install from the lock file in a clean copy, run the demo, build the package | Pass. The install downloads packages. The demo needs no network or key | `uv sync --locked`, then `uv run proof-before-autonomy demo` |
@@ -30,7 +36,7 @@ Read [what was not checked](#not-checked) first if you want to find problems.
 
 ### Do the checks notice when something breaks?
 
-Two changes were made on purpose in a separate copy, and then undone:
+On 23 December, two changes were made on purpose in a separate copy, and then undone:
 
 | Sabotage | What happened |
 | --- | --- |
@@ -38,6 +44,8 @@ Two changes were made on purpose in a separate copy, and then undone:
 | Threshold for unsafe approvals raised from 0 to 10 | The gate refused to run (`ThresholdDriftError`) |
 
 The first time R07 was broken, the tests failed but the gate still promoted a release, because it compared unsafe approvals only with the active release. That limit is now absolute ([ADR-0015](../docs/adr/0015-absolute-unsafe-approval-limit.md)), and the table shows the result after the change.
+
+On 27 December, five more were made in separate copies: a switched-off field left on, one lab failure not built, links that work only at the root of a site, the "read-only copy" notice removed, and a forged quote shown as met. The tests caught all five.
 
 ## Review before release
 
@@ -51,13 +59,21 @@ An adversarial review of the code reproduced 15 defects that the 163 tests at th
 
 The tests in [test_guarantees.py](../tests/test_guarantees.py) attack these promises directly. The review was part of this project. It was not an outside audit.
 
+A second review, before the `v0.3.0` tag, reported nine problems. All nine were fixed or, where the stored record is concerned, written down as a known limit. The most serious were:
+
+- The README and the lab gave the wrong reason for the better score of `lenient-2.1`. It gains 10 simple cases by reading more phrasing, and loses 6 by hiding conflicts.
+- The script that builds the online copy could report success and leave the old copy in place, or delete files it had not made.
+
+Work on the online copy also uncovered a page that showed a criterion as Met beside a forged quote ([ADR-0019](../docs/adr/0019-show-a-forged-quote-as-a-failure.md)).
+
 ## Not checked
 
 | Item | Status |
 | --- | --- |
-| Release workflow | Written. It runs when a version tag is pushed |
+| Release workflow | Written. It runs for the first time when the `v0.3.0` tag is pushed |
+| Workflow that publishes the online copy | Written. It runs for the first time on the pull request for 0.3.0 |
 | macOS | Not run |
-| Firefox and Safari | Not run. Only Edge, and Chromium on Linux |
+| Firefox and Safari | Not run. Only Edge, Chrome, and Chromium on Linux |
 | Other MCP clients, such as desktop assistants | Not tried |
 | Screen readers, voice control, and people with disabilities | Not tested |
 | Human reference labels | 0 of 40. All reference labels are seeded, not human |

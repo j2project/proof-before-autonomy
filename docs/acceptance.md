@@ -14,6 +14,7 @@ Each row says what must be true and how it is shown. **Tested** means an automat
 | Any model failure sends the case to a person | Tested | `test_model_failures_abstain_and_hide_the_draft`, `test_any_model_failure_reaches_a_person` |
 | A denied fact never counts as evidence | Tested for common wording | `test_a_denied_criterion_is_not_met`, `test_a_denied_exemption_waives_nothing` |
 | Invented, uncited or out-of-date citations are caught | Tested | `test_citations_must_be_real_and_in_force`, `test_an_uncited_criterion_is_a_problem`, `test_draft_prose_is_checked_too` |
+| A quote that is not in the document is never shown as met | Tested on the page. Open for the JSON record and the appeal packet | `test_a_forged_quote_is_never_shown_as_met` |
 | Identifier-shaped text is refused and never repeated | Tested | `test_identifier_shaped_text_is_rejected_without_repeating_it`, `test_rejected_data_is_never_stored` |
 
 ## Evaluation
@@ -59,5 +60,6 @@ Each row says what must be true and how it is shown. **Tested** means an automat
 | Repeating a request changes nothing | Tested | `test_resubmission_and_reassessment_are_idempotent` |
 | Edits to the audit log, cases or decisions are detected | Tested | `test_editing_the_audit_log_is_detected`, `test_editing_a_record_is_detected` |
 | Two processes can write to one database | Tested | `test_writes_survive_concurrent_use` |
+| The online copy leads nowhere wrong, and nothing in it can record a decision | Tested | [test_demo_site.py](../tests/test_demo_site.py), [browser check](../tests/ui/demo.mjs) |
 | Works from a clean copy with no key or network | See the [verification record](../reports/verification.md) | |
 | Container, code scanning, dependency and secret scans | Configured in [workflows](../.github/workflows) | See the verification record |

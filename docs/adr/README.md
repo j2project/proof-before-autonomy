@@ -22,3 +22,5 @@ This index is generated: run `proof-before-autonomy adr-index`.
 | [0015](0015-absolute-unsafe-approval-limit.md) | The limit on unsafe approvals is absolute | Accepted |
 | [0016](0016-open-what-needs-attention.md) | Open what needs attention, fold what is settled | Accepted |
 | [0017](0017-keep-the-readers-place.md) | Keep the reader's place without a client-side application | Accepted |
+| [0018](0018-read-only-demo.md) | The public demo is a read-only copy | Accepted |
+| [0019](0019-show-a-forged-quote-as-a-failure.md) | Show a forged quote as a failure | Accepted |

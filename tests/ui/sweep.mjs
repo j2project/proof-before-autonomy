@@ -13,21 +13,18 @@
  * example "msedge" or "chrome". Without it, Playwright's own Chromium is used.
  */
 import { spawn } from "node:child_process";
-import { readFile, mkdir, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { check, WIDTHS } from "./check.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..", "..");
 const shots = process.argv.includes("--screenshots") && path.join(root, "reports", "screenshots");
-const axeSource = await readFile(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
 const FIRST_PORT = 8765;
 const THEMES = ["light", "dark"];
-const WIDTHS = [320, 768, 1280];
-const RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const WHY = "Checked against the source documents.";
 const SCREENSHOTS = {
   "case, pended for evidence": "case-missing-evidence",
@@ -99,26 +96,7 @@ async function inspect(page, name, theme) {
     const where = `${name} [${theme}, ${width}px]`;
     checked += 1;
 
-    await page.evaluate(axeSource);
-    const { violations } = await page.evaluate(
-      (values) => globalThis.axe.run(document, { runOnly: { type: "tag", values } }), RULES);
-    for (const v of violations) {
-      problems.push(`${where}: ${v.id} on ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`);
-    }
-
-    const layout = await page.evaluate(() => {
-      const visible = (el) => el.checkVisibility() && el.getBoundingClientRect().width > 0;
-      const small = [...document.querySelectorAll("button, select, textarea, summary, input:not([type=hidden], [type=radio], [type=checkbox]), .choice, nav a")]
-        .filter(visible)
-        .filter((el) => { const b = el.getBoundingClientRect(); return b.height < 43.5 || b.width < 43.5; })
-        .map((el) => el.outerHTML.slice(0, 80));
-      const page = document.documentElement;
-      const silent = [...document.querySelectorAll("button:not([data-tip])")].filter(visible).map((el) => el.outerHTML.slice(0, 80));
-      return { overflow: page.scrollWidth - page.clientWidth, small, silent };
-    });
-    if (layout.overflow > 0) problems.push(`${where}: scrolls sideways by ${layout.overflow}px`);
-    for (const el of layout.silent) problems.push(`${where}: button without a tooltip: ${el}`);
-    for (const el of layout.small) problems.push(`${where}: target under 44px: ${el}`);
+    for (const problem of await check(page)) problems.push(`${where}: ${problem}`);
 
     if (shots && SCREENSHOTS[name] && width === 1280 && theme === "light") {
       await page.screenshot({ path: path.join(shots, `${SCREENSHOTS[name]}.png`) });

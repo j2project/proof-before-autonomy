@@ -72,7 +72,7 @@
   {% call ui.fold("letters", "letter", "Draft letters", case.communications|length, open=case.communications|selectattr("status", "equalto", "DRAFT")|list|length > 0) %}
     {% for c in case.communications %}
     <article class="card" data-keep="letter-{{ c.id }}">
-      <div class="row"><h3>To the {{ c.audience }}</h3>{{ ui.badge(c.status) }}</div>
+      <div class="row"><h3>To the {{ c.audience }}</h3>{{ ui.badge("LETTER_DRAFT" if c.status == "DRAFT" else c.status) }}</div>
       <pre>{{ c.body }}</pre>
       {% if c.status == "DRAFT" %}
         {% if may("communication.approve") %}<form method="post" action="/letters/{{ c.id }}/approve"><button type="submit" class="tonal" data-tip="Marks the letter as sent. Nothing leaves this app">{{ icon("letter") }}<span>Approve and send (simulated)<span class="sr"> letter to the {{ c.audience }}</span></span></button></form>
@@ -117,7 +117,7 @@
       {% for t in outcome.trace %}<li><strong>{{ t.name }}</strong> ({{ t.status }}, {{ t.duration_ms }} ms) {% for k, v in t.attributes.items() %}<span class="attr">{{ k }}={{ v }}</span> {% endfor %}</li>{% endfor %}
     </ol>
     <p class="muted">Release {{ outcome.candidate_id }}, prompt {{ outcome.prompt_version }}, model {{ outcome.model_id }}, rules {{ outcome.rules_version }}, trace {{ outcome.trace_id }}. Traces never contain document text.</p>
-    <details><summary class="text">Show as JSON</summary><pre tabindex="0" aria-label="Assessment as JSON">{{ pretty(outcome) }}</pre></details>
+    <details><summary class="text">Show as JSON</summary><pre tabindex="0" aria-label="Assessment as JSON">{{ pretty(record) }}</pre></details>
   {% endcall %}
   {% endif %}
 </div>

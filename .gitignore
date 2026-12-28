@@ -12,6 +12,9 @@ htmlcov/
 # Browser sweep
 node_modules/
 
+# The read-only copy. GitHub builds its own.
+demo-site/
+
 # Local data. The demo database is kept in the home folder by default.
 *.db
 *.db-*

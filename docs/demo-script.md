@@ -1,5 +1,7 @@
 # Demo and video scripts
 
+No computer to hand? The [online copy](https://j2project.github.io/proof-before-autonomy/) covers everything below except recording a decision, approvals and the emergency stop.
+
 Use synthetic data only, and say so in the first ten seconds. Rehearse with a fresh database: set `PBA_DATABASE_URL` to `sqlite://`.
 
 ## Live demo (8 minutes)
