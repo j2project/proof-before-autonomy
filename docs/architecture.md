@@ -35,6 +35,8 @@ flowchart TB
 
 The domain is pure Python with no database, web or model code, so its rules can be tested exhaustively. Every interface calls the same service, so a permission is checked in one place. The evaluation harness runs the same orchestrator as the live application, which means it measures the system that is actually used.
 
+The [online copy](https://j2project.github.io/proof-before-autonomy/) is not part of the application. A script opens each page once, saves it, and switches off every form that would record something ([ADR-0018](adr/0018-read-only-demo.md)).
+
 ## One assessment
 
 ```mermaid

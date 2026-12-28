@@ -14,6 +14,8 @@ The [browser sweep](../tests/ui/sweep.mjs) opens every screen state in light and
 
 It then completes a review twice: once with only the keyboard, checking for a visible focus ring at each step, and once with JavaScript off. With motion on, it submits forms and checks that the page stays where it was. The latest result is in the [verification record](../reports/verification.md).
 
+The [online copy](adr/0018-read-only-demo.md) has [its own check](../tests/ui/demo.mjs), with the same rules, themes and widths. It also confirms that a button that cannot work never looks usable.
+
 ## Choices worth knowing
 
 - Status always has an icon and words. Color is a third cue, and each color has one job: teal for evidence that is there, amber for look closer, rose for something wrong, indigo for a person's turn.

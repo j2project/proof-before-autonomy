@@ -16,6 +16,13 @@ npx playwright-core install chromium
 uv run node sweep.mjs
 ```
 
+The [online copy](docs/adr/0018-read-only-demo.md) is built from the application, so a new page or form needs a place in it. Build it and check it from the project folder:
+
+```console
+uv run python scripts/build_demo.py
+node tests/ui/demo.mjs
+```
+
 ## Rules that keep the project honest
 
 1. **Synthetic data only.** Never commit real people, payers, policies or licensed code sets.
@@ -33,7 +40,7 @@ uv run node sweep.mjs
 | A policy | `data/policies/` | New version, new hash in `manifest.json` |
 | How the model reads | `prompts/` and `model.py` | New prompt version and candidate, never an edit |
 | Test cases | `evals/dataset.py`, then `generate` | New data set version if existing cases change |
-| A screen | `web/templates/` | The browser sweep, in both themes |
+| A screen | `web/templates/` | The browser sweep, in both themes, and the check of the online copy |
 
 ## Pull requests
 
