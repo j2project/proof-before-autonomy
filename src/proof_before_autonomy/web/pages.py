@@ -12,7 +12,7 @@ import re
 from datetime import date, datetime
 from pathlib import Path
 from typing import Annotated, Any
-from urllib.parse import parse_qsl, urlencode, urlsplit
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse, Response
@@ -209,6 +209,11 @@ def go(path: str, notice: str = "") -> RedirectResponse:
     return RedirectResponse(f"{path}?notice={notice}" if notice else path, status_code=303)
 
 
+def _case_url(case_id: str) -> str:
+    """The page for one case. The site prefix is fixed and the ID is escaped."""
+    return "/cases/" + quote(case_id, safe="")
+
+
 #: Addresses a person can open directly, for returning from a form.
 _READABLE = [
     re.compile(pattern)
@@ -221,6 +226,8 @@ _READABLE = [
 
 
 # -- Preferences -----------------------------------------------------------------------
+
+_THEMES = {"light": "light", "dark": "dark"}
 
 
 def _back(request: Request) -> str:
@@ -245,10 +252,11 @@ def set_preferences(
     theme: Annotated[str | None, Form()] = None,
 ) -> Response:
     response = go(_back(request))
-    if actor in ACTORS:
-        response.set_cookie("pba_actor", str(actor), httponly=True, samesite="strict")
-    if theme in {"light", "dark"}:
-        response.set_cookie("pba_theme", str(theme), httponly=True, samesite="strict")
+    # Store our own copy of the value, never the text that was submitted.
+    if persona := ACTORS.get(actor or ""):
+        response.set_cookie("pba_actor", persona.actor_id, httponly=True, samesite="strict")
+    if chosen := _THEMES.get(theme or ""):
+        response.set_cookie("pba_theme", chosen, httponly=True, samesite="strict")
     return response
 
 
@@ -363,7 +371,7 @@ def decide(
         return _case_page(
             request, service, case_id, status_code=status, error=str(error), form=form
         )
-    return go(f"/cases/{case_id}", "escalated" if decision is Decision.ESCALATE else "decided")
+    return go(_case_url(case_id), "escalated" if decision is Decision.ESCALATE else "decided")
 
 
 @router.post("/cases/{case_id}/amend")
@@ -375,18 +383,18 @@ def amend(
     item = EvidenceItem(evidence_id=free, kind=kind, text=text)
     service.amend(actor, case_id, [item])
     service.assess(actor, case_id)
-    return go(f"/cases/{case_id}", "amended")
+    return go(_case_url(case_id), "amended")
 
 
 @router.post("/cases/{case_id}/reassess")
 def reassess(case_id: str, service: ServiceDep, actor: ActorDep) -> Response:
     service.reassess(actor, case_id)
-    return go(f"/cases/{case_id}", "reassessed")
+    return go(_case_url(case_id), "reassessed")
 
 
 @router.post("/letters/{letter_id}/approve")
 def approve_letter(letter_id: int, service: ServiceDep, actor: ActorDep) -> Response:
-    return go(f"/cases/{service.approve_letter(actor, letter_id)}", "letter")
+    return go(_case_url(service.approve_letter(actor, letter_id)), "letter")
 
 
 @router.post("/cases/{case_id}/appeal-packet")
@@ -413,7 +421,7 @@ def run_lab(service: ServiceDep, scenario_id: Text, fault: Text = "") -> Respons
     case_id = service.run_scenario(
         ACTORS["learner"], scenario_id, Fault(fault) if fault in set(Fault) else None
     )
-    return go(f"/cases/{case_id}")
+    return go(_case_url(case_id))
 
 
 # -- Policies --------------------------------------------------------------------------
