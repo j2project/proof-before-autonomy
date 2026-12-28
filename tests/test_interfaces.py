@@ -22,6 +22,7 @@ from proof_before_autonomy.mcp_server import create_server
 from proof_before_autonomy.service import Service
 from proof_before_autonomy.store import Store
 from proof_before_autonomy.web.app import create_app
+from proof_before_autonomy.web.pages import _case_url
 
 WHY = "Checked against the source documents."
 READ_TOOLS = {
@@ -94,6 +95,7 @@ def test_the_reviewer_flow(client: TestClient, service: Service) -> None:
     assert client.post(url, data={"version": 1, "reason": WHY}).status_code == 422
     decided = client.post(url, data={"version": 1, "decision": "PEND", "reason": WHY})
     assert decided.status_code == 303
+    assert decided.headers["location"] == f"/cases/{case_id}?notice=decided"
 
     as_actor(client, "provider")
     data = {"kind": "Therapy record", "text": COMPLETE[1]}
@@ -133,6 +135,9 @@ def test_personas_change_what_is_possible(client: TestClient) -> None:
     refused = client.post("/governance/stop", data={"reason": WHY})
     assert refused.status_code == 403
     assert "operator" in refused.text
+    # Only known values are stored. Anything else sets no cookie.
+    ignored = client.post("/preferences", data={"actor": "operator; Path=/", "theme": "blue"})
+    assert "set-cookie" not in ignored.headers
 
 
 def test_preferences_never_redirect_off_site(client: TestClient) -> None:
@@ -142,6 +147,9 @@ def test_preferences_never_redirect_off_site(client: TestClient) -> None:
         ]
         assert location.startswith("/")
         assert not location.startswith(("//", "/\\"))
+    # An ID in a redirect is escaped, so it stays one part of the path.
+    assert _case_url("PA-00001") == "/cases/PA-00001"
+    assert _case_url("../\\evil.example?a#b") == "/cases/..%2F%5Cevil.example%3Fa%23b"
 
 
 def test_governance_pages(client: TestClient) -> None:

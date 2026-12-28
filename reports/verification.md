@@ -30,7 +30,7 @@ Read [what was not checked](#not-checked) first if you want to find problems.
 | Browser sweep in Chromium on Linux | Pass | Same run |
 | Container builds, starts and answers its health check. Image scan finds no critical problem that has a fix | Pass | Same run |
 | Secrets in the Git history | None found (gitleaks) | Same run |
-| CodeQL for Python, JavaScript and workflow files | Completed | [CodeQL run](https://github.com/j2project/proof-before-autonomy/actions/runs/51393824398) |
+| CodeQL for Python, JavaScript and workflow files | Completed. Its three alerts, all in `pages.py`, were answered after 0.3.0 ([changelog](../CHANGELOG.md)) | [CodeQL run](https://github.com/j2project/proof-before-autonomy/actions/runs/51393824398) |
 | Known vulnerabilities in dependencies | None reported for Python (pip-audit) or Node (npm audit) on this date | `npm audit` in `tests/ui`. CI runs both |
 | Markdown, YAML and internal links | No problems | |
 

@@ -4,6 +4,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+### Changed
+
+- Case IDs are escaped in redirects, and preference cookies store the application's own values instead of the submitted text. CodeQL reported these three places. The earlier checks already kept redirects on the site and refused unknown values, so nothing changes for a person using the application.
+
 ## [0.3.0] - 2026-12-27
 
 First tagged release. The code has been public since 23 December 2026. See the [release notes](docs/releases/v0.3.0.md).
