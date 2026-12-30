@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # python:3.12-slim, pinned by digest. Dependabot proposes updates.
-FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS build
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS build
 WORKDIR /app
 RUN pip install --no-cache-dir uv==0.14.0
 COPY pyproject.toml uv.lock README.md LICENSE ./
@@ -10,7 +10,7 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY src ./src
 RUN uv sync --locked --no-dev --no-editable
 
-FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 WORKDIR /app
 RUN useradd --system --uid 10001 --no-create-home app \
   && install --directory --owner=app /var/lib/pba
